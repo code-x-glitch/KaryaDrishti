@@ -44,8 +44,14 @@ npm run dev
 
 To preview dashboard routes locally (dev-only guard):
 ```bash
-VITE_DEV_BYPASS_AUTH=true npm run dev
+cp .env.example .env.local   # then set VITE_DEV_BYPASS_AUTH=true
+npm run dev                  # restart the dev server after editing env files
 ```
+
+`VITE_DEV_BYPASS_AUTH` is read only by the development server. Vite caches env
+files at server start, so a running server must be restarted after the flag
+changes. The guard also checks `import.meta.env.DEV`, so the bypass is removed
+from production builds and cannot be enabled there. It is not authentication.
 
 ## Scripts
 

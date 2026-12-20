@@ -1,0 +1,46 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import { ToastProvider } from '@/components/feedback/Toast';
+import { AppRouter } from '@/app/router/AppRouter';
+import { isDevAuthBypass } from '@/lib/devAuth';
+import '@/i18n';
+
+function renderRoute(path: string) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <ThemeProvider>
+      <QueryClientProvider client={qc}>
+        <ToastProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <AppRouter />
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>
+    </ThemeProvider>,
+  );
+}
+
+describe('development dashboard preview guard', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('previews a dashboard when the explicit dev flag is on', () => {
+    vi.stubEnv('VITE_DEV_BYPASS_AUTH', 'true');
+    expect(isDevAuthBypass()).toBe(true);
+    renderRoute('/citizen/dashboard');
+    expect(screen.getByText(/welcome to your citizen dashboard/i)).toBeInTheDocument();
+  });
+
+  it('redirects to login when the dev flag is off', () => {
+    vi.stubEnv('VITE_DEV_BYPASS_AUTH', 'false');
+    expect(isDevAuthBypass()).toBe(false);
+    renderRoute('/citizen/dashboard');
+    expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+  });
+
+  it('does not enable the bypass for an unset or partial flag', () => {
+    vi.stubEnv('VITE_DEV_BYPASS_AUTH', '');
+    expect(isDevAuthBypass()).toBe(false);
+  });
+});

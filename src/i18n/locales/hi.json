@@ -62,6 +62,9 @@
     "system": "सिस्टम",
     "profile": "Profile",
     "openMenu": "Open menu",
+    "closeMenu": "मेन्यू बंद करें",
+    "more": "अधिक",
+    "moreNav": "अधिक नेविगेशन लिंक",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar"
   },

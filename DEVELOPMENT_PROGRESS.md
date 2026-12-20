@@ -97,3 +97,88 @@
 - `npm run typecheck`: PASS
 - `npm run test`: PASS (3 tests)
 - `npm run build`: PASS
+
+## Phase 1.2 — Full Visual Experience, Interaction and Motion Redesign
+
+### Internal plan (based on actual code inspection)
+- Inspect spec/progress/tokens/global CSS/layouts/nav/auth/home/dashboards/motion primitives/UI components.
+- Fix structural issues first: nav crowding/overlap risk, inconsistent spacing/typography rhythm, weak section composition.
+- Strengthen design system tokens and reusable motion primitives.
+- Redesign homepage sections with real composition + motion.
+- Redesign auth layout/pages with branded panel and form motion.
+- Redesign dashboard shell and all three role dashboards.
+- Run typecheck/test/build/lint; record limitations.
+
+### Visual/system improvements completed
+- **Design tokens (`src/styles/tokens.css`)**: expanded semantic system (surface-muted, border-strong, action-soft-2, shadow/glow scale, glass strong/bg, radius/layout vars, motion vars, section spacing vars). Locked brand/status hexes unchanged.
+- **Global styles (`src/index.css`)**: consistent container gutters (`container-shell`/`container-wide`), section rhythm classes (`section-block`, `section-kicker`, `section-title`, `section-lead`, `page-title`), glass/grid utilities, improved scrollbar/focus, reduced-motion handling.
+- **Motion system (`src/lib/motion.ts`)**: consolidated durations/easings/presets; existing Framer Motion primitives reused/extended (`PageTransition`, `Reveal`, `Magnetic`, `AnimatedCounter` present).
+
+### Navigation (overlap/crowding fix)
+- Rebuilt public nav into clear 3-part structure: brand left, primary nav center, language/theme/account actions right (`src/components/navigation/PublicNav.tsx`).
+- Prevented crowding/overlap by switching full desktop nav to `xl+`; tablet/mobile uses compact menu below `xl` (no squeezed brand/links).
+- Added scroll-aware sticky glass surface/shadow transition.
+- Preserved/implemented animated active indicator (`layoutId` shared pill), hover/focus states, branded hover micro-motion.
+- Mobile menu: animated open/close, staggered link entrance, animated menu icon, body-scroll lock, route-change close.
+- Kept all existing public destinations accessible.
+
+### Homepage redesign (`src/features/home/HomePage.tsx`)
+- **Hero**: new visual composition with staggered text reveal, strong hierarchy, primary/secondary CTAs (magnetic on pointer-fine), trust points, animated ambient background, scroll fade/parallax, pointer parallax on desktop, floating status cards, and a richer civic SVG illustration (drifting clouds, pulsing markers, layered depth). Placeholder illustration remains explicitly labelled (no fake final artwork).
+- **Live overview stats**: redesigned stat cards with icon containers, hierarchy, hover lift, staggered reveal; values remain honest `—` placeholders with “Live data in a later phase”/demo labels (no fabricated metrics).
+- **Community map + recent reports**: composed as one section; animated map pins/legend, refined container, hoverable report rows, staggered entrances, clear status badges. No fake records beyond existing demo placeholders.
+- **How it works**: preserved all 6 approved steps; redesigned as visual step cards with icons, numbering, staggered reveal, hover progression line.
+- **About/FAQ**: split composition with value cards and custom animated accordion (smooth height/opacity + chevron rotation), accessible button semantics.
+- **Calendar/Feedback/Contact**: distinct card compositions, clear hierarchy, hover/focus polish, no invented contact details.
+- **Bottom CTA/Footer**: stronger CTA band with restrained decorative motion/background; footer rebuilt with hierarchy, responsive columns, refined contact/link presentation.
+
+### Authentication redesign
+- **Layout (`src/app/layouts/AuthLayout.tsx`)**: redesigned branded split panel with decorative civic SVG layers, floating glass info cards, subtle motion, mobile branded summary, route transition between auth pages.
+- **Login/Register/Forgot (`src/features/authentication/*.tsx`)**: redesigned form cards (hierarchy, spacing, labels, support text, phase note), staggered field reveal, password visibility toggles, focus/loading/hover states, preserved fields/labels/validation intent and no backend auth wiring.
+
+### Dashboard redesign
+- **Shared shell (`src/app/layouts/DashboardLayout.tsx`)**: refined sidebar/topbar composition, workspace context block, active nav motion indicator, improved collapse/drawer transitions, topbar page context + search/profile/notification controls, responsive behavior preserved.
+- **Citizen dashboard (`src/features/citizen/CitizenDashboard.tsx`)**: redesigned stat cards, report table, notifications, map preview, quick actions with motion entrances and hover feedback.
+- **Staff dashboard (`src/features/staff/StaffDashboard.tsx`)**: redesigned summary cards, task table, deadlines/reminders, responsibilities, skills panel; preserved availability placeholder.
+- **Admin dashboard (`src/features/admin/AdminDashboard.tsx`)**: redesigned KPI cards, reports table, pending applications, analytics bars (animated in-view), asset summary, activity feed.
+- **Dashboard/content placeholders**: `PlaceholderPage` and public content pages polished for consistent rhythm (`src/app/layouts/PlaceholderPage.tsx`, `src/features/home/ContentPages.tsx`).
+
+### Motion/interaction implemented (actual)
+- Route/page transitions (public, dashboard, auth route content).
+- Sticky nav scroll surface/shadow transition.
+- Public nav active indicator + hover/focus states + mobile menu stagger/icon animation.
+- Dashboard sidebar active indicator + collapse + mobile drawer transitions.
+- Hero stagger reveal, ambient/parallax layers, pointer parallax (desktop fine pointer only), floating cards.
+- Button magnetic hover (opt-in, pointer-fine only), press feedback, loading/disabled states.
+- Card hover lift/border/shadow for interactive cards.
+- Map/report item hover + animated map markers.
+- FAQ accordion open/close animation.
+- Dashboard stat/card/table row hover and staged entrances.
+- Admin analytics bar reveal animation.
+- Reduced-motion fallbacks (`prefers-reduced-motion` CSS + `useReducedMotion` in motion components).
+
+### Responsive/accessibility notes
+- Responsive layout rules improved for nav, hero, grids, cards, forms, tables (horizontal scroll containers where needed), and dashboard shell.
+- Breakpoint strategy adjusted to avoid nav overlap (desktop nav at `xl+`).
+- Focus-visible styles preserved; semantic labels/aria on nav/menu/toggles maintained.
+- Motion guarded for reduced-motion and pointer-fine where appropriate.
+
+### Files changed/created (Phase 1.2 key files)
+- Modified: `src/styles/tokens.css`, `src/index.css`, `src/lib/motion.ts`, `src/components/motion/Reveal.tsx`, `src/components/ui/Button.tsx`, `src/components/ui/Card.tsx`, `src/components/navigation/PublicNav.tsx`, `src/components/navigation/Footer.tsx`, `src/app/layouts/AuthLayout.tsx`, `src/app/layouts/DashboardLayout.tsx`, `src/app/layouts/PlaceholderPage.tsx`, `src/features/home/HomePage.tsx`, `src/features/home/ContentPages.tsx`, `src/features/authentication/LoginPage.tsx`, `src/features/authentication/RegisterPage.tsx`, `src/features/authentication/ForgotPasswordPage.tsx`, `src/features/citizen/CitizenDashboard.tsx`, `src/features/staff/StaffDashboard.tsx`, `src/features/admin/AdminDashboard.tsx`, `src/features/admin/AdminPages.tsx`, `src/tests/smoke.test.tsx`, `DEVELOPMENT_PROGRESS.md`.
+- No new routes/business workflows/data backends added.
+
+### Verification (actual)
+- `npm run typecheck`: PASS.
+- `npm run test`: PASS (3 tests).
+- `npm run lint`: PASS with 4 warnings (pre-existing): `AnimatedCounter` set-state-in-effect, `Toast`/`ThemeProvider` only-export-components, `ThemeProvider` set-state-in-effect.
+- `npm run build`: PASS (Vite chunk-size warning pre-existing).
+
+### Manual/browser verification limitation
+- No browser automation/screenshot tool was available in this CLI session, so I could not capture rendered before/after screenshots or interactively validate pointer/parallax at 360/390/768/1024/1280/1440 in a live browser.
+- Responsive behavior was implemented by code inspection and layout changes (not claimed as browser-verified). Recommend owner visual QA in browser for final sign-off.
+
+### Remaining limitations / not implemented
+- No backend/Supabase/auth/report workflows/data connections (out of scope).
+- No real statistics/report records/map data added; demo placeholders remain labeled.
+- Existing lint warnings (4) were not introduced by this pass but remain.
+- Bundle-size warning remains (pre-existing).
+- Hero uses improved SVG placeholder, not final owner-supplied 3D artwork/logo asset replacement.

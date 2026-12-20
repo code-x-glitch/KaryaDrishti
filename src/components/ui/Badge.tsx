@@ -9,11 +9,11 @@ export function StatusBadge({ tone, label, showIcon = true, className }: { tone:
   const Icon = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[meta.icon] || Icons.Circle;
   return (
     <span
-      className={cn('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium whitespace-nowrap', className)}
+      className={cn('inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium leading-tight', className)}
       style={{ color: meta.color, backgroundColor: meta.bg }}
     >
-      {showIcon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
-      <span>{label || meta.label}</span>
+      {showIcon && <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+      <span className="min-w-0 break-words">{label || meta.label}</span>
     </span>
   );
 }

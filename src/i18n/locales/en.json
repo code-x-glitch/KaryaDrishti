@@ -62,6 +62,9 @@
     "system": "System",
     "profile": "Profile",
     "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "more": "More",
+    "moreNav": "More navigation links",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar"
   },

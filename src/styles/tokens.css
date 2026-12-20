@@ -1,6 +1,6 @@
-/* KaryaDrishti design tokens (Phase 1). Semantic tokens only - use these, not raw hex in components. */
+/* KaryaDrishti design tokens. Semantic tokens only - use these, not raw hex in components. */
 :root {
-  /* Brand */
+  /* Brand (locked) */
   --color-navy: #123B5D;
   --color-teal: #087E8B;
   --color-aqua: #42B7A5;
@@ -10,13 +10,16 @@
   --color-bg: #F4F7FA;
   --color-surface: #FFFFFF;
   --color-surface-alt: #EDF3F7;
+  --color-surface-muted: #F8FAFC;
   --color-text: #172B3A;
   --color-text-muted: #647789;
   --color-border: #DCE5EC;
+  --color-border-strong: #C8D7E3;
   --color-primary: #123B5D;
   --color-action: #087E8B;
   --color-action-hover: #066B76;
   --color-action-soft: rgba(8, 126, 139, 0.1);
+  --color-action-soft-2: rgba(8, 126, 139, 0.16);
   --color-focus: #087E8B;
 
   /* Semantic status */
@@ -36,61 +39,93 @@
   --status-critical: #C44545;
 
   /* Elevation / glass */
-  --shadow-sm: 0 1px 2px rgba(18, 59, 93, 0.04), 0 2px 6px rgba(18, 59, 93, 0.04);
-  --shadow-md: 0 4px 12px rgba(18, 59, 93, 0.08), 0 1px 2px rgba(18, 59, 93, 0.04);
-  --shadow-lg: 0 12px 32px rgba(18, 59, 93, 0.12), 0 2px 6px rgba(18, 59, 93, 0.04);
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.8);
+  --shadow-xs: 0 1px 2px rgba(18, 59, 93, 0.04);
+  --shadow-sm: 0 1px 2px rgba(18, 59, 93, 0.04), 0 4px 10px rgba(18, 59, 93, 0.03);
+  --shadow-md: 0 8px 24px rgba(18, 59, 93, 0.08), 0 2px 6px rgba(18, 59, 93, 0.04);
+  --shadow-lg: 0 18px 44px rgba(18, 59, 93, 0.12), 0 4px 10px rgba(18, 59, 93, 0.05);
+  --shadow-glow: 0 10px 30px rgba(8, 126, 139, 0.18);
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(220, 229, 236, 0.8);
   --glass-blur: 18px;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
 
   /* Layout */
-  --sidebar-width: 272px;
-  --sidebar-collapsed: 76px;
-  --topbar-height: 68px;
-  --content-max: 1400px;
+  --sidebar-width: 276px;
+  --sidebar-collapsed: 80px;
+  --topbar-height: 72px;
+  --content-max: 1280px;
+  --content-reading: 720px;
+  --page-gutter: 24px;
 
-  /* Typography */
+  /* Typography scale - shared by global heading/body classes */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif;
+  --fs-display: clamp(30px, 4vw, 36px);
+  --fs-page: clamp(28px, 3.6vw, 40px);
+  --fs-section: clamp(24px, 2.8vw, 32px);
+  --fs-card: 18px;
+  --fs-body: 15px;
+  --fs-support: 13px;
+  --fs-caption: 12px;
+  --lh-tight: 1.15;
+  --lh-heading: 1.3;
+  --lh-body: 1.6;
+
+  /* Motion */
+  --motion-micro: 150ms;
+  --motion-fast: 200ms;
+  --motion-base: 280ms;
+  --motion-slow: 420ms;
+  --motion-page: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --section-py: 96px;
+  --section-py-tight: 72px;
+}
+
+@media (min-width: 1024px) {
+  :root { --page-gutter: 40px; }
+}
+@media (max-width: 640px) {
+  :root { --section-py: 64px; --section-py-tight: 52px; --page-gutter: 20px; }
 }
 
 [data-theme='dark'] {
   --color-bg: #101C29;
   --color-surface: #192B3B;
   --color-surface-alt: #22384A;
+  --color-surface-muted: #152536;
   --color-text: #F2F6FA;
   --color-text-muted: #A8B8C6;
   --color-border: #304458;
+  --color-border-strong: #3D556C;
   --color-primary: #42B7A5;
   --color-action: #087E8B;
   --color-action-hover: #0A97A6;
   --color-action-soft: rgba(66, 183, 165, 0.14);
+  --color-action-soft-2: rgba(66, 183, 165, 0.22);
   --color-focus: #42B7A5;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.15);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.15);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);
-  --glass-bg: rgba(25, 43, 59, 0.78);
-  --glass-border: rgba(66, 183, 165, 0.12);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2), 0 6px 14px rgba(0, 0, 0, 0.16);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.36), 0 4px 10px rgba(0, 0, 0, 0.2);
+  --shadow-glow: 0 12px 30px rgba(8, 126, 139, 0.24);
+  --glass-bg: rgba(25, 43, 59, 0.74);
+  --glass-bg-strong: rgba(25, 43, 59, 0.9);
+  --glass-border: rgba(66, 183, 165, 0.14);
 }
 
-/* Phase 1.1 additions (supporting accents + motion). Brand palette unchanged. */
+/* Supporting decorative accents (documented; never replace brand/status tokens) */
 :root {
-  --color-lavender: #8B7BC8;
-  --color-sky: #5AA9D6;
-  --color-coral: #D97A6A;
-  --color-mint: #6BB89A;
-  --color-slate: #7A8FA3;
-  --motion-fast: 180ms;
-  --motion-base: 240ms;
-  --motion-slow: 360ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --section-py: 88px;
-}
-@media (max-width: 640px) {
-  :root { --section-py: 64px; }
+  --accent-lavender: #8B7BC8;
+  --accent-sky: #5AA9D6;
+  --accent-coral: #D97A6A;
+  --accent-mint: #6BB89A;
+  --accent-slate: #7A8FA3;
 }

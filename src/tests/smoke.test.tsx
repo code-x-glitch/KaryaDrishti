@@ -24,7 +24,7 @@ function renderApp(initialEntry = '/') {
 describe('KaryaDrishti foundation', () => {
   it('renders home hero', () => {
     renderApp('/');
-    expect(screen.getByRole('heading', { name: /a clearer vision for better public infrastructure/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /a clearer vision for/i })).toBeInTheDocument();
   });
 
   it('renders login page', () => {

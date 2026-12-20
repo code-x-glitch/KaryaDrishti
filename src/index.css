@@ -32,6 +32,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -40,10 +41,12 @@ body {
   min-height: 100vh;
   background: var(--color-bg);
   color: var(--color-text);
+  overflow-x: hidden;
 }
 
 #root {
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 img, svg {
@@ -119,25 +122,47 @@ table {
   font-weight: 600;
 }
 
-/* Utility */
+/* Layout */
 .container-shell {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
 }
-@media (min-width: 1024px) {
-  .container-shell { padding: 0 40px; }
-}
-@media (max-width: 640px) {
-  .container-shell { padding: 0 20px; }
+.container-wide {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
 }
 
 .section-block { padding: var(--section-py) 0; }
-.section-heading { margin-bottom: 2.5rem; }
-.section-kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-action); margin-bottom: 0.5rem; }
-.section-title { font-size: clamp(28px, 4vw, 36px); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: var(--color-text); }
-.section-lead { margin-top: 0.75rem; font-size: 16px; line-height: 1.7; color: var(--color-text-muted); max-width: 640px; }
+.section-block-tight { padding: var(--section-py-tight) 0; }
+.section-heading { margin-bottom: 2.75rem; }
+.section-kicker { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-action); margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 10px; }
+.section-kicker::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: var(--color-amber); flex-shrink: 0; }
+.section-title { font-size: var(--fs-page); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -0.02em; color: var(--color-text); max-width: 720px; }
+.section-lead { margin-top: 1rem; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text-muted); max-width: 660px; }
+.page-title { font-size: var(--fs-page); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -0.02em; color: var(--color-text); }
+.card-title { font-size: var(--fs-card); font-weight: 600; line-height: var(--lh-heading); color: var(--color-text); }
+
+.surface-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* subtle grid texture for hero/auth backgrounds */
+.bg-grid-pattern {
+  background-image: linear-gradient(to right, rgba(18,59,93,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(18,59,93,0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+[data-theme='dark'] .bg-grid-pattern {
+  background-image: linear-gradient(to right, rgba(66,183,165,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(66,183,165,0.05) 1px, transparent 1px);
+}
 
 .sr-only {
   position: absolute !important;
@@ -152,12 +177,14 @@ table {
 }
 
 /* Scrollbar (subtle) */
-::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #c4d3df; border-radius: 4px; }
-[data-theme='dark'] ::-webkit-scrollbar-thumb { background: #415a70; }
+::-webkit-scrollbar-thumb { background: #c4d3df; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #9fb3c5; border: 2px solid transparent; background-clip: padding-box; }
+[data-theme='dark'] ::-webkit-scrollbar-thumb { background: #415a70; border: 2px solid transparent; background-clip: padding-box; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
