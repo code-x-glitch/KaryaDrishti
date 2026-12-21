@@ -274,7 +274,7 @@ end;
 $$;
 
 create trigger staff_application_updated_at
-before insert on public.staff_applications
+before insert or update on public.staff_applications
 for each row
 execute function public.set_staff_application_updated_at();
 

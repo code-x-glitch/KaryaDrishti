@@ -9,3 +9,4 @@
 export function isDevAuthBypass(): boolean {
   return import.meta.env.DEV && import.meta.env.VITE_DEV_BYPASS_AUTH === 'true';
 }
+  
