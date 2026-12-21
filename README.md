@@ -20,38 +20,83 @@ Phase 1 delivers the frontend foundation for KaryaDrishti: project architecture,
 - i18next 26.1.1 + react-i18next 17.0.2 (EN/KN/HI foundation)
 - Vitest 4.1.4 + Testing Library + jsdom
 
-## What Phase 1 includes
+## Current implemented foundation (Phase 1 + auth/application workflow implementation)
 
 - Official brand tokens (Deep Navy/Teal/Aqua/Amber) and semantic status tokens.
 - Light/dark theme with localStorage persistence and early no-flash apply.
 - Reusable UI: buttons, cards, badges, inputs/select/textarea/checkbox, skeleton, toast, dialog.
 - Public layout + pages: Home, About, How It Works, Search Reports, Track Report, Community Map, Public Maintenance Calendar, Contact, Privacy Policy, Terms, 404.
-- Auth layout + pages: Login, Register, Forgot Password (visual only).
-- Dashboard layout (collapsible sidebar, top bar, mobile drawer) for Citizen/Staff/Admin with role nav and placeholder pages.
-- Temporary dev-only route guard (`VITE_DEV_BYPASS_AUTH=true` previews dashboards). **Not real auth.**
+- Auth layout + pages: Login, Register, Forgot Password.
+- Dashboard layout (collapsible sidebar, top bar, mobile drawer) for Citizen/Staff/Admin with role-aware navigation.
+- Supabase client config (publishable/anon key; service-role never used in frontend).
+- AuthProvider + real session/profile loading, role-based protected routes, logout.
+- Citizen registration (real Supabase sign-up; citizen profile created by DB trigger).
+- Direct Maintenance Staff application (no active citizen/staff dashboard account before approval; submitted via Edge Function).
+- Citizen-to-Staff conversion application from Citizen Settings (same account, same user ID).
+- Admin Staff Applications review page (approve/reject, review note, history view).
+- Direct-applicant status check page (`/application-status`) using application ID + email + one-time status token.
 
-## What Phase 1 does NOT include (by design)
+## Still not implemented / requires manual configuration
 
-No Supabase schema, real auth/registration/password reset, role approval, profile DB ops, report submission, asset CRUD, assignments, maintenance workflows, verification, history retention, notification backend, analytics calculations, or scheduled jobs.
+- Production Supabase migration application (migration SQL is included but **not executed**).
+- Edge Function deployment and Supabase secrets/redirect configuration.
+- Email templates/custom SMTP confirmation/invite behavior (depends on Supabase project settings).
+- Report submission, asset CRUD, assignments, maintenance workflows, verification, history retention, notification backend, analytics calculations, scheduled jobs.
+- Full i18n coverage for every newly added workflow string (core EN keys added; KN/HI needs full parity review).
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env   # optional; keep empty in Phase 1
+cp .env.example .env.local
+# Fill VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
 npm run dev
 ```
 
-To preview dashboard routes locally (dev-only guard):
+### Dev-only dashboard preview (visual QA only)
+
 ```bash
-cp .env.example .env.local   # then set VITE_DEV_BYPASS_AUTH=true
-npm run dev                  # restart the dev server after editing env files
+# .env.local
+VITE_DEV_BYPASS_AUTH=true
 ```
 
-`VITE_DEV_BYPASS_AUTH` is read only by the development server. Vite caches env
-files at server start, so a running server must be restarted after the flag
-changes. The guard also checks `import.meta.env.DEV`, so the bypass is removed
-from production builds and cannot be enabled there. It is not authentication.
+`VITE_DEV_BYPASS_AUTH` is read only by the development server and is removed from production builds by `import.meta.env.DEV`.
+It does **not** bypass Supabase Auth, RLS, or Edge Function authorization. Use it only for local visual preview.
+
+## Supabase configuration (manual / owner-approved)
+
+1. **Do not run SQL automatically against Production.** Review `supabase/migrations/004_staff_application_workflows.sql` first.
+2. Apply migrations in order (001–004) to the target environment after approval.
+3. Deploy Edge Functions (requires Supabase CLI/project access):
+   - `submit-staff-application`
+   - `review-staff-application`
+   - `staff-application-status`
+4. Set Edge Function secrets (Supabase project secrets, never frontend):
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `SUPABASE_ANON_KEY` (or publishable key for user-context client)
+   - `APP_SITE_URL` (e.g. `http://localhost:5173` for local, real domain for deployed app)
+5. Supabase Auth settings:
+   - Enable email confirmations as desired for citizen registration.
+   - Configure Site URL / Redirect URLs to include:
+     - `http://localhost:5173/login`
+     - `http://localhost:5173/forgot-password`
+     - production equivalents.
+6. Ensure email delivery is configured in Supabase so confirmation/invite/reset emails can be sent.
+
+## Account workflows (implemented)
+
+### Citizen registration
+Register -> Citizen -> submit form -> Supabase Auth sign-up -> DB trigger creates citizen profile -> email confirmation (if enabled) -> login -> `/citizen/dashboard`.
+
+### Direct Maintenance Staff application
+Register -> Maintenance Staff -> submit application (Edge Function) -> pending review (no citizen/staff dashboard access) -> admin approves (Edge Function provisions/invites staff auth user + staff profile) -> applicant sets password via invite/recovery link -> login -> `/staff/dashboard`.
+
+### Existing Citizen conversion
+Citizen signs in -> Settings -> Apply for Maintenance Staff Account -> submits application (Edge Function) -> pending (citizen access remains) -> admin approves -> DB trigger converts same profile `citizen -> staff` (same user ID) -> next profile refresh/login routes to `/staff/dashboard`.
+
+### Admin review
+Admin signs in -> Admin -> Staff Applications -> review details/history -> approve/reject with note. Only active admin profiles can review (RLS + Edge Function checks).
 
 ## Scripts
 

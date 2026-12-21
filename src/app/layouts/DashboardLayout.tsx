@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as Icons from 'lucide-react';
 import { Bell, ChevronLeft, ChevronRight, Menu, Search, X, LogOut, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -10,6 +10,7 @@ import { LanguageSelector } from '@/components/shared/LanguageSelector';
 import { IconButton } from '@/components/ui';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { isDevAuthBypass } from '@/lib/devAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { cn } from '@/lib/cn';
 import type { NavItem } from '@/types';
 
@@ -17,7 +18,7 @@ interface Props {
   navItems: NavItem[];
   roleLabel: string;
   roleColor?: string;
-  userName: string;
+  userName?: string;
 }
 
 export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-action)', userName }: Props) {
@@ -25,7 +26,11 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const reduce = useReducedMotion();
+  const { profile, signOut } = useAuth();
+  const resolvedName = isDevAuthBypass() ? (userName || roleLabel) : (profile?.full_name?.trim() || userName || roleLabel);
+  const resolvedRoleLabel = roleLabel;
 
   // Close mobile drawer on route change.
   const [prevPath, setPrevPath] = useState(location.pathname);
@@ -101,7 +106,7 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
       <div className={cn('p-3 border-t border-[var(--color-border)] shrink-0 space-y-1', collapsed && !isMobile && 'px-2')}>
         <button
           className={cn('flex min-h-[44px] items-center gap-3 w-full rounded-[12px] px-3 py-2 text-[14px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-alt)] transition-colors', collapsed && !isMobile && 'justify-center px-0')}
-          title={t('nav.logout')} type="button" onClick={() => { /* Phase 1: visual placeholder only */ }}
+          title={t('nav.logout')} type="button" onClick={async () => { if (isDevAuthBypass()) { navigate('/login'); return; } await signOut(); navigate('/login', { replace: true }); }}
         >
           <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
           {(!collapsed || isMobile) && <span>{t('nav.logout')}</span>}
@@ -183,11 +188,11 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
             </IconButton>
             <button className="inline-flex items-center gap-2.5 pl-1.5 sm:pl-2 pr-1.5 py-1.5 rounded-[12px] hover:bg-[var(--color-surface-alt)] transition-colors" aria-label="User profile menu (placeholder)" type="button">
               <div className="hidden md:block text-right">
-                <p className="text-[13px] font-medium text-[var(--color-text)] leading-tight">{userName}</p>
-                <p className="text-[11px] text-[var(--color-text-muted)] leading-tight">{roleLabel}</p>
+                <p className="text-[13px] font-medium text-[var(--color-text)] leading-tight">{resolvedName}</p>
+                <p className="text-[11px] text-[var(--color-text-muted)] leading-tight">{resolvedRoleLabel}</p>
               </div>
               <div className="h-9 w-9 rounded-full bg-[linear-gradient(135deg,rgba(8,126,139,0.18),rgba(66,183,165,0.18))] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-action)] font-semibold text-[13px]">
-                {userName.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase()}
+                {resolvedName.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'U'}
               </div>
             </button>
           </div>

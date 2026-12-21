@@ -33,7 +33,8 @@
     "analytics": "Analytics",
     "logout": "Sign out",
     "privacy": "Privacy Policy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "staffApplications": "Staff Applications"
   },
   "common": {
     "reportIssue": "Report an Issue",
@@ -66,7 +67,10 @@
     "more": "More",
     "moreNav": "More navigation links",
     "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar"
+    "expandSidebar": "Expand sidebar",
+    "note": "Note",
+    "backToHome": "Back to home",
+    "copy": "Copy"
   },
   "home": {
     "heroTitle": "A clearer vision for better public infrastructure.",
@@ -108,7 +112,36 @@
     "createAccount": "Create account",
     "sendReset": "Send reset link",
     "backToLogin": "Back to login",
-    "authNote": "Authentication is a visual foundation in Phase 1. Sign-in and registration will be connected in a later phase."
+    "authNote": "Authentication is a visual foundation in Phase 1. Sign-in and registration will be connected in a later phase.",
+    "createAccountSecure": "Create a KaryaDrishti account",
+    "chooseAccountType": "Choose account type",
+    "citizenAccount": "Citizen",
+    "citizenAccountDesc": "Report infrastructure issues, track progress, and use the citizen dashboard. No administrator approval required.",
+    "staffAccount": "Maintenance Staff",
+    "staffAccountDesc": "Apply to join the maintenance team. Your application is reviewed by an administrator before staff access is granted.",
+    "adminNotPublic": "Administrator accounts are not created through public registration.",
+    "staffApplyTitle": "Maintenance staff application",
+    "staffApplyDesc": "Submit your details for administrator review. You will not receive citizen or staff dashboard access until an administrator approves your application.",
+    "termsLabel": "I agree to the Terms of Use and Privacy Policy.",
+    "confirmEmailTitle": "Confirm your email",
+    "accountReadyTitle": "Account ready",
+    "confirmEmailBody": "We sent a confirmation link to {{email}}. Confirm your email, then sign in to access your Citizen dashboard.",
+    "accountReadyBody": "Your citizen account has been created. You can continue to your dashboard.",
+    "goToLogin": "Go to login",
+    "secureAccess": "Secure account access",
+    "rememberMe": "Remember me",
+    "loginNote": "Use your registered email and password. Access is granted based on your verified account role.",
+    "directStaffStatusPrompt": "Applied as maintenance staff?",
+    "accountRecovery": "Account recovery",
+    "forgotSubtitleReal": "Enter your email address and we will send a secure password reset link.",
+    "resetEmailSent": "Check your email",
+    "resetEmailSentBody": "If an account exists for {{email}}, a password reset link has been sent.",
+    "resetNote": "For security, we do not confirm whether an email address is registered.",
+    "setNewPassword": "Set a new password",
+    "setNewPasswordBody": "Choose a new password for your account.",
+    "newPassword": "New password",
+    "updatePassword": "Update password",
+    "registerNote": "Citizen accounts are active after registration/verification. Maintenance staff applications require administrator approval."
   },
   "dashboard": {
     "welcome": "Welcome",
@@ -120,5 +153,25 @@
     "quickActions": "Quick Actions",
     "notificationsPreview": "Notifications",
     "demoNotice": "Sample layout preview. Real data will appear when the system is connected."
+  },
+  "staffApp": {
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "Phone number",
+    "address": "Address",
+    "experienceYears": "Years of experience",
+    "skills": "Skills and expertise",
+    "qualifications": "Qualifications",
+    "message": "Additional message",
+    "emailLockedHint": "This uses your signed-in account email.",
+    "directNotice": "Your application will be reviewed by an administrator. No citizen or staff dashboard access is granted until approval.",
+    "conversionNotice": "Your existing citizen account will remain active while the application is pending. If approved, the same account will be converted to a staff account.",
+    "submitApplication": "Submit application",
+    "submittedTitle": "Application submitted",
+    "submittedBody": "Your maintenance staff application has been submitted and is waiting for administrator review. You cannot access citizen or staff dashboards until it is approved.",
+    "applicationId": "Application ID",
+    "saveTokenTitle": "Save your status token",
+    "saveTokenBody": "This token is shown only once. You will need it together with your application ID and email to check your application status.",
+    "checkStatus": "Check application status"
   }
 }

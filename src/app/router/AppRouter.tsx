@@ -10,12 +10,14 @@ import { AboutPage, HowItWorksPage, SearchReportsPage, TrackReportPage, Communit
 import { LoginPage } from '@/features/authentication/LoginPage';
 import { RegisterPage } from '@/features/authentication/RegisterPage';
 import { ForgotPasswordPage } from '@/features/authentication/ForgotPasswordPage';
+import { ApplicationStatusPage } from '@/features/authentication/ApplicationStatusPage';
 
 import { CitizenDashboard } from '@/features/citizen/CitizenDashboard';
 import { CitizenReportsPage, CitizenMapPage, CitizenHistoryPage, CitizenFeedbackPage, CitizenNotificationsPage, CitizenProfilePage, CitizenSettingsPage } from '@/features/citizen/CitizenPages';
 import { StaffDashboard } from '@/features/staff/StaffDashboard';
 import { StaffTasksPage, StaffResponsibilitiesPage, StaffWorkHistoryPage, StaffCalendarPage, StaffNotificationsPage, StaffProfilePage, StaffSettingsPage } from '@/features/staff/StaffPages';
 import { AdminDashboard } from '@/features/admin/AdminDashboard';
+import { AdminStaffApplicationsPage } from '@/features/admin/StaffApplicationsPage';
 import { AdminReportsPage, AdminAssetsPage, AdminMaintenancePage, AdminCalendarPage, AdminUsersPage, AdminAnalyticsPage, AdminMapPage, AdminFeedbackPage, AdminHistoryPage, AdminNotificationsPage, AdminSettingsPage } from '@/features/admin/AdminPages';
 import { NotFoundPage } from '@/features/home/NotFoundPage';
 
@@ -23,6 +25,7 @@ export function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
+        <Route path="/application-status" element={<ApplicationStatusPage />} />
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
@@ -42,7 +45,7 @@ export function AppRouter() {
       </Route>
 
       <Route element={<ProtectedRoute role="citizen" />}>
-        <Route element={<DashboardLayout navItems={citizenNav} roleLabel="Citizen" userName="Citizen User" />}>
+        <Route element={<DashboardLayout navItems={citizenNav} roleLabel="Citizen" />}>
           <Route path="/citizen/dashboard" element={<CitizenDashboard />} />
           <Route path="/citizen/reports" element={<CitizenReportsPage />} />
           <Route path="/citizen/map" element={<CitizenMapPage />} />
@@ -55,7 +58,7 @@ export function AppRouter() {
       </Route>
 
       <Route element={<ProtectedRoute role="staff" />}>
-        <Route element={<DashboardLayout navItems={staffNav} roleLabel="Maintenance Staff" roleColor="#42B7A5" userName="Staff Member" />}>
+        <Route element={<DashboardLayout navItems={staffNav} roleLabel="Maintenance Staff" roleColor="#42B7A5" />}>
           <Route path="/staff/dashboard" element={<StaffDashboard />} />
           <Route path="/staff/tasks" element={<StaffTasksPage />} />
           <Route path="/staff/responsibilities" element={<StaffResponsibilitiesPage />} />
@@ -68,13 +71,14 @@ export function AppRouter() {
       </Route>
 
       <Route element={<ProtectedRoute role="admin" />}>
-        <Route element={<DashboardLayout navItems={adminNav} roleLabel="Administrator" roleColor="#E6A23C" userName="Admin User" />}>
+        <Route element={<DashboardLayout navItems={adminNav} roleLabel="Administrator" roleColor="#E6A23C" />}>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
           <Route path="/admin/assets" element={<AdminAssetsPage />} />
           <Route path="/admin/maintenance" element={<AdminMaintenancePage />} />
           <Route path="/admin/calendar" element={<AdminCalendarPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/staff-applications" element={<AdminStaffApplicationsPage />} />
           <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
           <Route path="/admin/map" element={<AdminMapPage />} />
           <Route path="/admin/feedback" element={<AdminFeedbackPage />} />

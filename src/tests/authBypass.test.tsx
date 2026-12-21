@@ -3,9 +3,16 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/feedback/Toast';
+import { AuthProvider } from '@/app/providers/AuthProvider';
 import { AppRouter } from '@/app/router/AppRouter';
 import { isDevAuthBypass } from '@/lib/devAuth';
 import '@/i18n';
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: null,
+  supabaseConfigured: false,
+  requireSupabase: () => { throw new Error('Supabase is not configured.'); },
+}));
 
 function renderRoute(path: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -13,9 +20,11 @@ function renderRoute(path: string) {
     <ThemeProvider>
       <QueryClientProvider client={qc}>
         <ToastProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <AppRouter />
-          </MemoryRouter>
+          <AuthProvider>
+            <MemoryRouter initialEntries={[path]}>
+              <AppRouter />
+            </MemoryRouter>
+          </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>,

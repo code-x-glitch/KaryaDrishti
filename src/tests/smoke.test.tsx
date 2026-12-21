@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/components/feedback/Toast';
+import { AuthProvider } from '@/app/providers/AuthProvider';
 import { AppRouter } from '@/app/router/AppRouter';
 import '@/i18n';
 
@@ -12,9 +13,11 @@ function renderApp(initialEntry = '/') {
     <ThemeProvider>
       <QueryClientProvider client={qc}>
         <ToastProvider>
-          <MemoryRouter initialEntries={[initialEntry]}>
-            <AppRouter />
-          </MemoryRouter>
+          <AuthProvider>
+            <MemoryRouter initialEntries={[initialEntry]}>
+              <AppRouter />
+            </MemoryRouter>
+          </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>,

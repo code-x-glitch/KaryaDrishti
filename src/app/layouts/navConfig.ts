@@ -29,6 +29,7 @@ export const adminNav: NavItem[] = [
   { labelKey: 'nav.maintenanceAssignments', to: '/admin/maintenance', icon: 'Wrench' },
   { labelKey: 'nav.maintenanceCalendarAdmin', to: '/admin/calendar', icon: 'CalendarDays' },
   { labelKey: 'nav.users', to: '/admin/users', icon: 'Users' },
+  { labelKey: 'nav.staffApplications', to: '/admin/staff-applications', icon: 'UserCheck' },
   { labelKey: 'nav.analytics', to: '/admin/analytics', icon: 'BarChart3' },
   { labelKey: 'nav.communityMap', to: '/admin/map', icon: 'Map' },
   { labelKey: 'nav.feedback', to: '/admin/feedback', icon: 'MessageSquarePlus' },
