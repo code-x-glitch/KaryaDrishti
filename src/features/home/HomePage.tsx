@@ -582,17 +582,17 @@ function FaqItem({ q, a, defaultOpen = false }: { q: string; a: string; defaultO
   const reduce = useReducedMotion();
   const id = useId();
   return (
-    <div className={cn('rounded-[14px] border bg-[var(--color-surface)] transition-all duration-200', open ? 'border-[color-mix(in_srgb,var(--color-action)_28%,var(--color-border))] shadow-[var(--shadow-sm)]' : 'border-[var(--color-border)]')}>
+    <div className={cn('overflow-hidden rounded-[14px] border bg-[var(--color-surface)] transition-all duration-200', open ? 'border-[color-mix(in_srgb,var(--color-action)_28%,var(--color-border))] shadow-[var(--shadow-sm)]' : 'border-[var(--color-border)]')}>
       <button
         type="button"
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+        className="flex w-full items-center justify-between gap-5 px-6 py-5 text-left sm:px-7"
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         id={`${id}-button`}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="text-[15px] font-medium text-[var(--color-text)] pr-2">{q}</span>
-        <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }} className="shrink-0 text-[var(--color-text-muted)]">
+        <span className="block min-w-0 flex-1 text-[15px] font-medium leading-[1.6] text-[var(--color-text)]">{q}</span>
+        <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }} className="ml-2 inline-flex shrink-0 text-[var(--color-text-muted)]">
           <ChevronDown className="h-4 w-4" />
         </motion.span>
       </button>
@@ -608,7 +608,11 @@ function FaqItem({ q, a, defaultOpen = false }: { q: string; a: string; defaultO
             role="region"
             aria-labelledby={`${id}-button`}
           >
-            <p className="px-5 pb-5 text-[14px] text-[var(--color-text-muted)] leading-[1.75] pr-10">{a}</p>
+            <div className="px-6 pb-6">
+              <div className="border-t border-[var(--color-border)] pt-4">
+                <p className="max-w-[62ch] text-[14px] text-[var(--color-text-muted)] leading-[1.8]">{a}</p>
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

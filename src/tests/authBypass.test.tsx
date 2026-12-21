@@ -29,7 +29,8 @@ describe('development dashboard preview guard', () => {
     vi.stubEnv('VITE_DEV_BYPASS_AUTH', 'true');
     expect(isDevAuthBypass()).toBe(true);
     renderRoute('/citizen/dashboard');
-    expect(screen.getByText(/welcome to your citizen dashboard/i)).toBeInTheDocument();
+    // Unique to the citizen dashboard; the login page also shows a "Welcome back" heading.
+    expect(screen.getByText('Citizen dashboard')).toBeInTheDocument();
   });
 
   it('redirects to login when the dev flag is off', () => {

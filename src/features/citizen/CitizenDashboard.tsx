@@ -2,7 +2,6 @@ import { Card, CardHeader, StatusBadge, Button } from '@/components/ui';
 import { FileText, CheckCircle2, Clock, Bell, Plus, MapPin, ArrowRight, TrendingUp, MessageSquarePlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
 
 const sampleReports = [
   { id: 'KD-101', title: 'Streetlight not working', area: 'Ward 12, Main Road', status: 'progress' as const, date: 'Sample date' },

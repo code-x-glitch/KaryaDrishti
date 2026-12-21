@@ -182,3 +182,30 @@
 - Existing lint warnings (4) were not introduced by this pass but remain.
 - Bundle-size warning remains (pre-existing).
 - Hero uses improved SVG placeholder, not final owner-supplied 3D artwork/logo asset replacement.
+
+## Phase 1.2.1 — UI/UX Remediation (audit + stabilization pass)
+
+### State found at session start (after commit `1f49d65` "main design changes")
+- Working tree clean on `main`; `backup/pre-remediation` branch holds the earlier foundation.
+- `npm run typecheck`: FAIL — unused `useTranslation` import in `src/features/citizen/CitizenDashboard.tsx` (TS6133), which also blocked `npm run build`.
+- `npm run test`: FAIL — 1 of 6 tests failed. `src/tests/authBypass.test.tsx` expected the text "Welcome to your citizen dashboard", but the redesigned citizen dashboard header is "Citizen dashboard" / "Welcome back".
+- `npm run lint`: 4 pre-existing warnings (AnimatedCounter/ThemeProvider set-state-in-effect; Toast/ThemeProvider only-export-components) plus the unused-import warning above.
+- Public navigation label was "Public Maintenance Calendar" (en) / "सार्वजनिक रखरखाव कैलेंडर" (hi) / "ಸಾರ್ವಜನಿಕ ನಿರ್ವಹಣಾ ಕ್ಯಾಲೆಂಡರ್" (kn); requirement is "Maintenance Calendar", route `/maintenance-calendar` unchanged.
+
+### Changes made this session
+- `src/features/citizen/CitizenDashboard.tsx`: removed unused `useTranslation` import (fixes typecheck/build).
+- `src/tests/authBypass.test.tsx`: dashboard-preview assertion now matches the actual UI using the unique "Citizen dashboard" kicker text (login page also renders a "Welcome back" heading, so that text is not used for this assertion).
+- `src/i18n/locales/en.json`, `hi.json`, `kn.json`: `nav.maintenanceCalendar` label changed to "Maintenance Calendar" (and matching HI/KN translations). Route untouched. The placeholder-page title "Public Maintenance Calendar" (`ContentPages.tsx`) and locale `calendarTitle` were intentionally left as page content, not nav labels.
+
+### Verification (actual, this session)
+- `npm run typecheck`: PASS.
+- `npm run test`: PASS (6/6, 2 files).
+- `npm run lint`: 4 pre-existing warnings only (unused-import warning resolved).
+- `npm run build`: PASS (pre-existing chunk-size warning remains).
+- Browser/manual responsive QA: NOT performed (no browser tooling in this CLI session). Responsive behavior was reviewed by code inspection only; manual visual QA at 360/768/1024/1440 still recommended.
+
+### Remaining / not implemented (unchanged scope)
+- No backend/Supabase/auth wiring; forgot-password and all forms remain UI-only demos.
+- Official logo and final 3D hero artwork still pending from owner.
+- Full workflow translations deferred.
+- Bundle-size code-splitting deferred to a later phase.

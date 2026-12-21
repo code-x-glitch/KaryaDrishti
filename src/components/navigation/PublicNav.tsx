@@ -115,25 +115,30 @@ export function PublicNav() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <div className="container-wide">
         {/* Group A + C: brand and account utilities share the primary row. */}
-        <div className="flex items-center min-h-[76px] gap-3">
-          <div className="flex items-center shrink-0 min-w-0">
-            <motion.div whileHover={reduce ? undefined : { y: -1 }} transition={{ duration: 0.2 }}>
+        <div className="flex h-[76px] items-center gap-4">
+          <div className="flex h-full shrink-0 items-center">
+            <motion.div className="flex h-full items-center" whileHover={reduce ? undefined : { y: -1 }} transition={{ duration: 0.2 }}>
               <Brand />
             </motion.div>
           </div>
 
-          <span className="hidden min-[1440px]:block text-[12px] text-[var(--color-text-muted)] truncate ml-2">
-            {t('brand.tagline')}
-          </span>
-
-          {/* Group B, medium widths: controlled compact navigation. */}
-          <nav className="hidden lg:flex min-[1440px]:hidden items-center gap-1 ml-auto" aria-label="Compact">
+          {/* Keep the brand compact so navigation and account actions never collide. */}
+          <nav className="hidden min-[1200px]:flex min-w-0 flex-1 items-center justify-between gap-1" aria-label="Primary">
             {publicLinks.map((item, i) => (
-              <div key={item.to} className={i < 3 ? undefined : i < 5 ? 'hidden xl:block' : 'hidden'}>
-                <NavItem item={item} indicatorId="public-nav-compact" />
+              <div
+                key={item.to}
+                className={
+                  i < 3
+                    ? 'shrink-0'
+                    : i < 5
+                      ? 'hidden min-[1440px]:block shrink-0'
+                      : 'hidden min-[2000px]:block shrink-0'
+                }
+              >
+                <NavItem item={item} indicatorId="public-nav-desktop" />
               </div>
             ))}
-            <div className="relative" ref={moreRef}>
+            <div className="relative shrink-0 min-[2000px]:hidden" ref={moreRef}>
               <button
                 ref={moreButtonRef}
                 type="button"
@@ -162,7 +167,7 @@ export function PublicNav() {
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   >
                     {moreItems.map((item, i) => (
-                      <div key={item.to} className={i < 2 ? 'xl:hidden' : undefined}>
+                      <div key={item.to} className={i < 2 ? 'min-[1440px]:hidden' : undefined}>
                         <NavItem
                           item={item}
                           indicatorId="public-nav-more"
@@ -177,10 +182,10 @@ export function PublicNav() {
             </div>
           </nav>
 
-          <div className="hidden lg:flex items-center justify-end gap-2 ml-auto">
+          <div className="hidden min-[1200px]:flex shrink-0 items-center justify-end gap-2">
             <LanguageSelector />
             <ThemeToggle />
-            <div className="w-px h-6 bg-[var(--color-border)] mx-1 hidden min-[1440px]:block" aria-hidden="true" />
+            <div className="w-px h-6 bg-[var(--color-border)] mx-1 hidden min-[1680px]:block" aria-hidden="true" />
             <Link to="/login" className="inline-flex h-10 items-center rounded-[10px] px-2 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] whitespace-nowrap">
               {t('nav.login')}
             </Link>
@@ -190,7 +195,7 @@ export function PublicNav() {
           </div>
 
           {/* Small-screen controls. */}
-          <div className="flex lg:hidden items-center gap-2 ml-auto">
+          <div className="flex min-[1200px]:hidden items-center gap-2 ml-auto">
             <div className="hidden sm:block"><ThemeToggle /></div>
             <button
               className="inline-flex items-center justify-center h-10 w-10 rounded-[10px] text-[var(--color-text)] hover:bg-[var(--color-surface-alt)] transition-colors"
@@ -206,12 +211,7 @@ export function PublicNav() {
           </div>
         </div>
 
-        {/* Group B, wide desktop: the complete navigation on its own balanced row. */}
-        <nav className="hidden min-[1440px]:flex flex-wrap items-center justify-center gap-x-1 gap-y-1 border-t border-[var(--color-border)] py-2" aria-label="Primary">
-          {publicLinks.map((item) => (
-            <NavItem key={item.to} item={item} indicatorId="public-nav-full" />
-          ))}
-        </nav>
+
       </div>
 
       {/* Mobile drawer */}
@@ -219,7 +219,7 @@ export function PublicNav() {
         {open && (
           <motion.div
             id="mobile-nav"
-            className="lg:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
+            className="min-[1200px]:hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
             initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
             animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
             exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
