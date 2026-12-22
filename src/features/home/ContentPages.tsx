@@ -1,6 +1,7 @@
 import { PlaceholderPage } from '@/app/layouts/PlaceholderPage';
 import { Card, CardHeader, StatusBadge, Button } from '@/components/ui';
 import { MapPin, CalendarDays, Search, Info, Shield, FileText, Mail, Phone, ArrowRight, Clock, Users, Building2, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import InteractiveMap from '@/components/shared/InteractiveMap';
 
 export function AboutPage() {
   return (
@@ -122,21 +123,12 @@ export function TrackReportPage() {
 export function CommunityMapPage() {
   return (
     <div className="container-wide section-block">
-      <PlaceholderPage title="Community Map" description="Public map view of infrastructure issues and assets. Interactive data will be connected in a later phase.">
+      <PlaceholderPage
+        title="Community Map"
+        description="Explore nearby locations and select a location on the interactive map."
+      >
         <Card padding="none" className="overflow-hidden">
-          <div className="min-h-[320px] sm:min-h-[420px] bg-[linear-gradient(180deg,#D9EBF2_0%,#D7E8D8_100%)] dark:bg-[linear-gradient(180deg,#1D3444_0%,#1B332D_100%)] flex items-center justify-center relative">
-            <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(to right, rgba(18,59,93,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(18,59,93,0.07) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
-            <div className="text-center px-6 relative">
-              <div className="h-16 w-16 rounded-[20px] bg-[var(--color-surface)]/80 border border-[var(--color-border)] shadow-[var(--shadow-sm)] flex items-center justify-center mx-auto mb-4">
-                <MapPin className="h-8 w-8 text-[var(--color-action)]" />
-              </div>
-              <p className="text-[18px] font-semibold text-[var(--color-text)]">Community infrastructure map</p>
-              <p className="text-[14px] text-[var(--color-text-muted)] mt-2 max-w-[360px] leading-relaxed">Leaflet map integration prepared; data connected in a later phase.</p>
-            </div>
-            <span className="absolute top-[25%] left-[20%] h-3.5 w-3.5 rounded-full bg-[#D97706] ring-4 ring-[#D97706]/15" />
-            <span className="absolute top-[55%] left-[55%] h-3.5 w-3.5 rounded-full bg-[#16845B] ring-4 ring-[#16845B]/15" />
-            <span className="absolute top-[35%] left-[70%] h-3.5 w-3.5 rounded-full bg-[#2878C7] ring-4 ring-[#2878C7]/15" />
-          </div>
+          <InteractiveMap className="h-[420px] sm:h-[500px] w-full" />
         </Card>
       </PlaceholderPage>
     </div>
@@ -189,10 +181,25 @@ export function ContactPage() {
           <Card padding="lg">
             <h2 className="text-[20px] font-semibold text-[var(--color-text)] mb-2 tracking-[-0.01em]">Send a message</h2>
             <p className="text-[14px] text-[var(--color-text-muted)] leading-relaxed mb-6">Contact form submission will be connected in a later phase.</p>
-            <div className="space-y-4">
-              <input readOnly placeholder="Your name (placeholder)" className="w-full h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-              <input readOnly placeholder="Email address (placeholder)" className="w-full h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-              <textarea readOnly placeholder="Message (placeholder)" rows={4} className="w-full px-3.5 py-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px] resize-none" />
+            <div className="flex flex-col gap-4 w-full min-w-0">
+  <input
+    readOnly
+    placeholder="Your name (placeholder)"
+    className="block w-full min-w-0 h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]"
+  />
+
+  <input
+    readOnly
+    placeholder="Email address (placeholder)"
+    className="block w-full min-w-0 h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]"
+  />
+
+  <textarea
+    readOnly
+    placeholder="Message (placeholder)"
+    rows={4}
+    className="block w-full min-w-0 px-3.5 py-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px] resize-none"
+  />
               <Button type="button" disabled title="Contact form will be connected in a later phase">Send message <ArrowRight className="h-4 w-4" /></Button>
             </div>
           </Card>

@@ -140,8 +140,15 @@ table {
   padding-right: var(--page-gutter);
 }
 
-.section-block { padding: var(--section-py) 0; }
-.section-block-tight { padding: var(--section-py-tight) 0; }
+.section-block {
+  padding-top: var(--section-py);
+  padding-bottom: var(--section-py);
+}
+
+.section-block-tight {
+  padding-top: var(--section-py-tight);
+  padding-bottom: var(--section-py-tight);
+}
 .section-heading { margin-bottom: 2.75rem; }
 .section-kicker { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-action); margin-bottom: 0.75rem; display: inline-flex; align-items: center; gap: 10px; }
 .section-kicker::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: var(--color-amber); flex-shrink: 0; }

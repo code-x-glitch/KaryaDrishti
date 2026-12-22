@@ -15,10 +15,10 @@ import { ApplicationStatusPage } from '@/features/authentication/ApplicationStat
 import { CitizenDashboard } from '@/features/citizen/CitizenDashboard';
 import { CitizenReportsPage, CitizenMapPage, CitizenHistoryPage, CitizenFeedbackPage, CitizenNotificationsPage, CitizenProfilePage, CitizenSettingsPage } from '@/features/citizen/CitizenPages';
 import { StaffDashboard } from '@/features/staff/StaffDashboard';
-import { StaffTasksPage, StaffResponsibilitiesPage, StaffWorkHistoryPage, StaffCalendarPage, StaffNotificationsPage, StaffProfilePage, StaffSettingsPage } from '@/features/staff/StaffPages';
+import { StaffTasksPage, StaffResponsibilitiesPage, StaffWorkHistoryPage, StaffCalendarPage, StaffNotificationsPage, StaffProfilePage, StaffSettingsPage, StaffMapPage } from '@/features/staff/StaffPages';
 import { AdminDashboard } from '@/features/admin/AdminDashboard';
 import { AdminStaffApplicationsPage } from '@/features/admin/StaffApplicationsPage';
-import { AdminReportsPage, AdminAssetsPage, AdminMaintenancePage, AdminCalendarPage, AdminUsersPage, AdminAnalyticsPage, AdminMapPage, AdminFeedbackPage, AdminHistoryPage, AdminNotificationsPage, AdminSettingsPage } from '@/features/admin/AdminPages';
+import { AdminReportsPage, AdminAssetsPage, AdminMaintenancePage, AdminCalendarPage, AdminUsersPage, AdminAnalyticsPage, AdminMapPage, AdminFeedbackPage, AdminHistoryPage, AdminNotificationsPage, AdminSettingsPage, AdminProfilePage } from '@/features/admin/AdminPages';
 import { NotFoundPage } from '@/features/home/NotFoundPage';
 
 export function AppRouter() {
@@ -60,6 +60,7 @@ export function AppRouter() {
       <Route element={<ProtectedRoute role="staff" />}>
         <Route element={<DashboardLayout navItems={staffNav} roleLabel="Maintenance Staff" roleColor="#42B7A5" />}>
           <Route path="/staff/dashboard" element={<StaffDashboard />} />
+          <Route path="/staff/map" element={<StaffMapPage />} />
           <Route path="/staff/tasks" element={<StaffTasksPage />} />
           <Route path="/staff/responsibilities" element={<StaffResponsibilitiesPage />} />
           <Route path="/staff/work-history" element={<StaffWorkHistoryPage />} />
@@ -85,6 +86,7 @@ export function AppRouter() {
           <Route path="/admin/history" element={<AdminHistoryPage />} />
           <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
+          <Route path="/admin/profile" element={<AdminProfilePage />} />
         </Route>
       </Route>
 

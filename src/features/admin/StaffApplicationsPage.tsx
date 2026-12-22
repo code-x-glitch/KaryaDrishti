@@ -97,25 +97,54 @@ export function AdminStaffApplicationsPage() {
 
       <Card padding="lg">
         <CardHeader title="Applications" subtitle="Only administrators can review and decide applications." />
-        <div className="grid md:grid-cols-3 gap-4 mb-5">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)] pointer-events-none" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, email, skill, ID..." className="w-full h-10 pl-9 pr-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-          </div>
-          <Select label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | StaffApplicationStatus)} options={[
-            { value: 'all', label: 'All statuses' },
-            { value: 'pending', label: 'Pending' },
-            { value: 'approved_pending_account_creation', label: 'Approved (provisioning)' },
-            { value: 'approved', label: 'Approved' },
-            { value: 'rejected', label: 'Rejected' },
-            { value: 'account_creation_failed', label: 'Account creation failed' },
-          ]} />
-          <Select label="Application type" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value as 'all' | 'direct_registration' | 'citizen_conversion')} options={[
-            { value: 'all', label: 'All types' },
-            { value: 'direct_registration', label: 'Direct registration' },
-            { value: 'citizen_conversion', label: 'Citizen conversion' },
-          ]} />
-        </div>
+        
+<div className="grid grid-cols-1 md:grid-cols-3 items-end gap-4 mb-5">
+  <div className="w-full">
+    <label
+      htmlFor="staff-application-search"
+      className="block text-[13px] font-medium text-[var(--color-text)] mb-1.5"
+    >
+      Search applications
+    </label>
+    <div className="relative">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)] pointer-events-none" />
+      <input
+        id="staff-application-search"
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search name, email, skill, ID..."
+        className="w-full h-10 pl-9 pr-3 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-action)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)]"
+      />
+    </div>
+  </div>
+
+  <Select
+    label="Status"
+    value={statusFilter}
+    onChange={(e) => setStatusFilter(e.target.value as 'all' | StaffApplicationStatus)}
+    options={[
+      { value: 'all', label: 'All statuses' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'approved_pending_account_creation', label: 'Approved (provisioning)' },
+      { value: 'approved', label: 'Approved' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'account_creation_failed', label: 'Account creation failed' },
+    ]}
+  />
+
+  <Select
+    label="Application type"
+    value={sourceFilter}
+    onChange={(e) => setSourceFilter(e.target.value as 'all' | 'direct_registration' | 'citizen_conversion')}
+    options={[
+      { value: 'all', label: 'All types' },
+      { value: 'direct_registration', label: 'Direct registration' },
+      { value: 'citizen_conversion', label: 'Citizen conversion' },
+    ]}
+  />
+</div>
+
 
         <div className="overflow-x-auto">
           <table className="w-full text-[14px] min-w-[860px]">

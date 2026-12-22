@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { Brand } from '@/components/shared/Brand';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
@@ -11,7 +12,11 @@ import { cn } from '@/lib/cn';
 import { publicLinks, type PublicLink } from './publicNavConfig';
 
 interface NavItemProps {
-  item: PublicLink;
+  item: {
+  key: string;
+  to: string;
+  tier: string;
+};
   indicatorId: string;
   mobile?: boolean;
   wide?: boolean;
@@ -53,6 +58,17 @@ function NavItem({ item, indicatorId, mobile, wide, onNavigate }: NavItemProps) 
 }
 
 export function PublicNav() {
+  const { user, profile, loading } = useAuth();
+  const dashboardLink = !loading && user && profile
+  ? {
+      key: `nav.${profile.role}`,
+      to: `/${profile.role}/dashboard`,
+      tier: 'always' as const,
+    }
+  : null;
+  const navLinks = dashboardLink
+  ? [...publicLinks, dashboardLink]
+  : publicLinks;
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -102,7 +118,7 @@ export function PublicNav() {
     };
   }, [moreOpen]);
 
-  const moreItems = publicLinks.filter((l) => l.tier !== 'always');
+  const moreItems = navLinks.filter((l) => l.tier !== 'always');
 
   return (
     <header
@@ -125,19 +141,19 @@ export function PublicNav() {
           {/* Keep the brand compact so navigation and account actions never collide. */}
           <nav className="hidden min-[1200px]:flex min-w-0 flex-1 items-center justify-between gap-1" aria-label="Primary">
             {publicLinks.map((item, i) => (
-              <div
-                key={item.to}
-                className={
-                  i < 3
-                    ? 'shrink-0'
-                    : i < 5
-                      ? 'hidden min-[1440px]:block shrink-0'
-                      : 'hidden min-[2000px]:block shrink-0'
-                }
-              >
-                <NavItem item={item} indicatorId="public-nav-desktop" />
-              </div>
-            ))}
+  <div
+    key={item.to}
+    className={
+      item.tier === 'always'
+        ? 'shrink-0'
+        : item.tier === 'xl'
+          ? 'hidden min-[1440px]:block shrink-0'
+          : 'hidden min-[2000px]:block shrink-0'
+    }
+  >
+    <NavItem item={item} indicatorId="public-nav-desktop" />
+  </div>
+))}
             <div className="relative shrink-0 min-[2000px]:hidden" ref={moreRef}>
               <button
                 ref={moreButtonRef}
@@ -166,33 +182,45 @@ export function PublicNav() {
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {moreItems.map((item, i) => (
-                      <div key={item.to} className={i < 2 ? 'min-[1440px]:hidden' : undefined}>
-                        <NavItem
-                          item={item}
-                          indicatorId="public-nav-more"
-                          wide
-                          onNavigate={() => setMoreOpen(false)}
-                        />
-                      </div>
-                    ))}
+                    {moreItems.map((item) => (
+  <div
+    key={item.to}
+    className={item.tier === 'xl' ? 'min-[1440px]:hidden' : undefined}
+  >
+    <NavItem
+      item={item}
+      indicatorId="public-nav-more"
+      wide
+      onNavigate={() => setMoreOpen(false)}
+    />
+  </div>
+))}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
           </nav>
 
-          <div className="hidden min-[1200px]:flex shrink-0 items-center justify-end gap-2">
-            <LanguageSelector />
-            <ThemeToggle />
-            <div className="w-px h-6 bg-[var(--color-border)] mx-1 hidden min-[1680px]:block" aria-hidden="true" />
-            <Link to="/login" className="inline-flex h-10 items-center rounded-[10px] px-2 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] whitespace-nowrap">
-              {t('nav.login')}
-            </Link>
-            <Link to="/register" className="shrink-0">
-              <Button size="sm" magnetic rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>{t('nav.register')}</Button>
-            </Link>
-          </div>
+          
+<div className="hidden min-[1200px]:flex shrink-0 items-center justify-end gap-2">
+  <LanguageSelector />
+  <ThemeToggle />
+  <div className="w-px h-6 bg-[var(--color-border)] mx-1 hidden min-[1680px]:block" aria-hidden="true" />
+
+  {!loading && !user && (
+    <>
+      <Link to="/login" className="inline-flex h-10 items-center rounded-[10px] px-2 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] whitespace-nowrap">
+        {t('nav.login')}
+      </Link>
+      <Link to="/register" className="shrink-0">
+        <Button size="sm" magnetic rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+          {t('nav.register')}
+        </Button>
+      </Link>
+    </>
+  )}
+</div>
+
 
           {/* Small-screen controls. */}
           <div className="flex min-[1200px]:hidden items-center gap-2 ml-auto">
@@ -240,10 +268,16 @@ export function PublicNav() {
                 <LanguageSelector />
                 <div className="sm:hidden"><ThemeToggle /></div>
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-4">
-                <Link to="/login" className="block"><Button variant="secondary" block>{t('nav.login')}</Button></Link>
-                <Link to="/register" className="block"><Button block>{t('nav.register')}</Button></Link>
-              </div>
+              {!loading && !user && (
+  <div className="grid grid-cols-2 gap-3 pt-4">
+    <Link to="/login" className="block">
+      <Button variant="secondary" block>{t('nav.login')}</Button>
+    </Link>
+    <Link to="/register" className="block">
+      <Button block>{t('nav.register')}</Button>
+    </Link>
+  </div>
+)}
             </div>
           </motion.div>
         )}

@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Button, Card, StatusBadge } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import InteractiveMap from '@/components/shared/InteractiveMap';
 import { easeOut, motionDur } from '@/lib/motion';
 
 const EASE = easeOut;
@@ -270,8 +271,8 @@ export function HomePage() {
       <section className="bg-[var(--color-surface-alt)] border-y border-[var(--color-border)] overflow-hidden">
         <div className="container-wide section-block">
           <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-            <Reveal>
-              <Card padding="none" className="h-full overflow-hidden">
+            <Reveal className="min-w-0">
+               <Card padding="none" className="h-full min-w-0 overflow-hidden">
                 <div className="p-6 sm:p-7 border-b border-[var(--color-border)] flex items-start justify-between gap-4 flex-wrap">
                   <div>
                     <p className="section-kicker mb-3">Community view</p>
@@ -282,53 +283,12 @@ export function HomePage() {
                     Open map <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-                <div className="relative bg-[linear-gradient(180deg,#D9EBF2_0%,#D7E8D8_100%)] dark:bg-[linear-gradient(180deg,#1D3444_0%,#1B332D_100%)] aspect-[16/10] min-h-[280px]">
-                  <svg className="absolute inset-0 w-full h-full" viewBox="0 0 800 500" aria-hidden="true">
-                    <defs>
-                      <pattern id="mapgrid" width="80" height="80" patternUnits="userSpaceOnUse">
-                        <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(18,59,93,0.07)" strokeWidth="1"/>
-                      </pattern>
-                    </defs>
-                    <rect width="800" height="500" fill="url(#mapgrid)" />
-                    <path d="M0 340 C 120 320 200 360 340 330 S 560 280 800 310" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="18" />
-                    <path d="M280 0 L320 180 L420 260 L520 500" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="14" />
-                    <path d="M0 180 L200 190 L360 160 L800 200" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="10" />
-                    <path d="M560 0 L540 160 L600 260 L580 500" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="10" />
-                    <ellipse cx="170" cy="250" rx="90" ry="55" fill="rgba(66,183,165,0.14)" />
-                    <ellipse cx="620" cy="360" rx="110" ry="65" fill="rgba(66,183,165,0.12)" />
-                    <ellipse cx="640" cy="120" rx="70" ry="45" fill="rgba(8,126,139,0.08)" />
-                  </svg>
-                  {/* Pins */}
-                  {[
-                    { x: '24%', y: '32%', color: '#D97706', label: 'In progress' },
-                    { x: '58%', y: '52%', color: '#16845B', label: 'Resolved' },
-                    { x: '72%', y: '28%', color: '#2878C7', label: 'Under review' },
-                    { x: '38%', y: '64%', color: '#C44545', label: 'Needs attention' },
-                    { x: '48%', y: '36%', color: '#7256C1', label: 'Awaiting' },
-                  ].map((p) => (
-                    <div key={p.label} className="absolute" style={{ left: p.x, top: p.y }}>
-                      <span className="absolute inline-flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 animate-ping" style={{ background: p.color, animationDuration: '2.8s' }} />
-                      <span className="absolute inline-flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: p.color, opacity: 0.14 }} />
-                      <span className="relative block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm" style={{ background: p.color }} />
-                    </div>
-                  ))}
-                  <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">
-                    {[
-                      { c: '#D97706', l: 'In progress' },
-                      { c: '#16845B', l: 'Resolved' },
-                      { c: '#2878C7', l: 'Under review' },
-                    ].map((k) => (
-                      <span key={k.l} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-surface)]/90 border border-[var(--color-border)] text-[11px] text-[var(--color-text-muted)] backdrop-blur-sm">
-                        <span className="h-2 w-2 rounded-full" style={{ background: k.c }} />{k.l}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                <InteractiveMap className="h-[280px] sm:h-[340px] lg:h-[380px]" />
               </Card>
             </Reveal>
 
-            <Reveal delay={0.08}>
-              <Card padding="none" className="h-full overflow-hidden">
+            <Reveal delay={0.08} className="min-w-0">
+              <Card padding="none" className="h-full min-w-0 overflow-hidden">
                 <div className="p-6 sm:p-7 border-b border-[var(--color-border)] flex items-start justify-between gap-4 flex-wrap">
                   <div>
                     <p className="section-kicker mb-3">Recent activity</p>
@@ -352,7 +312,7 @@ export function HomePage() {
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.35, delay: i * 0.05, ease: EASE }}
-                      className="group flex items-center gap-4 p-4 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)] hover:border-[color-mix(in_srgb,var(--color-action)_25%,var(--color-border))] transition-all duration-200"
+                      className="group flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)] hover:border-[color-mix(in_srgb,var(--color-action)_25%,var(--color-border))] transition-all duration-200"
                     >
                       <div className="h-10 w-10 rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
                         {r.icon}
@@ -361,7 +321,7 @@ export function HomePage() {
                         <p className="text-[14px] font-medium text-[var(--color-text)] truncate" title={r.title}>{r.title}</p>
                         <p className="text-[12px] text-[var(--color-text-muted)] truncate mt-0.5" title={r.area}>{r.area}</p>
                       </div>
-                      <div className="shrink-0 text-right">
+                      <div className="shrink-0 max-w-full text-right ml-auto">
                         <StatusBadge tone={r.status} />
                         <p className="text-[11px] text-[var(--color-text-muted)] mt-1.5">{r.time}</p>
                       </div>
@@ -421,7 +381,7 @@ export function HomePage() {
 
       {/* About / FAQ */}
       <section className="bg-[var(--color-surface-alt)] border-y border-[var(--color-border)] overflow-hidden">
-        <div className="container-wide section-block grid lg:grid-cols-2 gap-10 xl:gap-16 items-start">
+        <div className="container-wide section-block !py-12 sm:!py-16 grid lg:grid-cols-2 gap-10 xl:gap-16 items-start">
           <Reveal>
             <p className="section-kicker">About</p>
             <h2 className="section-title mb-5">{t('home.aboutTitle')}</h2>

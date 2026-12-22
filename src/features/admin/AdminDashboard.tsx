@@ -2,6 +2,69 @@ import { Card, CardHeader, StatusBadge } from '@/components/ui';
 import { FileText, Building2, Users, AlertTriangle, Clock, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 
+
+const demoReports = [
+  {
+    id: 'KD-101',
+    title: 'Streetlight not working',
+    cat: 'Electrical',
+    status: 'progress',
+    p: 'High',
+  },
+  {
+    id: 'KD-100',
+    title: 'Drainage blockage',
+    cat: 'Sanitation',
+    status: 'awaiting',
+    p: 'Medium',
+  },
+  {
+    id: 'KD-099',
+    title: 'Pothole near school',
+    cat: 'Roads',
+    status: 'info',
+    p: 'High',
+  },
+  {
+    id: 'KD-091',
+    title: 'Park bench damaged',
+    cat: 'Parks',
+    status: 'success',
+    p: 'Low',
+  },
+] as const;
+
+const totalDemoReports = demoReports.length;
+
+const demoReportAnalytics = [
+  {
+    label: 'Resolved',
+    count: demoReports.filter((report) => report.status === 'success').length,
+    color: 'var(--status-success)',
+  },
+  {
+    label: 'In progress',
+    count: demoReports.filter((report) => report.status === 'progress').length,
+    color: 'var(--status-progress)',
+  },
+  {
+    label: 'Awaiting',
+    count: demoReports.filter((report) => report.status === 'awaiting').length,
+    color: 'var(--status-awaiting)',
+  },
+  {
+    label: 'Under review',
+    count: demoReports.filter((report) => report.status === 'info').length,
+    color: '#2878C7',
+  },
+].map((item) => ({
+  ...item,
+  percentage: totalDemoReports
+    ? Math.round((item.count / totalDemoReports) * 100)
+    : 0,
+}));
+
+
 export function AdminDashboard() {
   const reduce = useReducedMotion();
   const anim = (d = 0) => reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.38, delay: d, ease: [0.22, 1, 0.36, 1] as const } };
@@ -44,12 +107,7 @@ export function AdminDashboard() {
               <table className="w-full text-[14px] min-w-[620px]">
                 <thead><tr className="border-b border-[var(--color-border)] text-left text-[12px] uppercase tracking-[0.06em] text-[var(--color-text-muted)]"><th className="py-3 pr-4 font-semibold">Report</th><th className="py-3 pr-4 font-semibold">Category</th><th className="py-3 pr-4 font-semibold">Status</th><th className="py-3 font-semibold">Priority</th></tr></thead>
                 <tbody>
-                  {[
-                    { id:'KD-101', title:'Streetlight not working', cat:'Electrical', status:'progress' as const, p:'High' },
-                    { id:'KD-100', title:'Drainage blockage', cat:'Sanitation', status:'awaiting' as const, p:'Medium' },
-                    { id:'KD-099', title:'Pothole near school', cat:'Roads', status:'info' as const, p:'High' },
-                    { id:'KD-091', title:'Park bench damaged', cat:'Parks', status:'success' as const, p:'Low' },
-                  ].map((r) => (
+                  {demoReports.map((r) => (
                     <tr key={r.id} className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-surface-alt)]/50 transition-colors">
                       <td className="py-4 pr-4"><span className="font-medium text-[var(--color-text)]">{r.title}</span><span className="block text-[12px] text-[var(--color-text-muted)] mt-0.5">{r.id} · demo</span></td>
                       <td className="py-4 pr-4 text-[var(--color-text-muted)]">{r.cat}</td>
@@ -88,15 +146,17 @@ export function AdminDashboard() {
           <Card padding="lg" className="h-full">
             <CardHeader title="Report analytics" subtitle="Preview only." />
             <div className="space-y-5">
-              {[{label:'Resolved', val:62, color:'var(--status-success)'},{label:'In progress', val:24, color:'var(--status-progress)'},{label:'Awaiting', val:14, color:'var(--status-awaiting)'}].map((b) => (
+              {demoReportAnalytics.map((b) => (
                 <div key={b.label}>
-                  <div className="flex justify-between text-[13px] mb-2"><span className="text-[var(--color-text-muted)]">{b.label}</span><span className="text-[var(--color-text)] font-medium">{b.val}%</span></div>
+                  <div className="flex justify-between text-[13px] mb-2"><span className="text-[var(--color-text-muted)]">{b.label}</span><span className="text-[var(--color-text)] font-medium">{b.percentage}%</span></div>
                   <div className="h-2.5 rounded-full bg-[var(--color-surface-alt)] overflow-hidden">
-                    <motion.div className="h-full rounded-full" initial={reduce ? false : { width: 0 }} whileInView={{ width: `${b.val}%` }} viewport={{ once: true }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} style={{ background: b.color }} />
+                    <motion.div className="h-full rounded-full" initial={reduce ? false : { width: 0 }} whileInView={{ width: `${b.percentage}%` }} viewport={{ once: true }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }} style={{ background: b.color }} />
                   </div>
                 </div>
               ))}
-              <p className="text-[12px] text-[var(--color-text-muted)] pt-1">Demonstration values; real analytics in a later phase.</p>
+              <p className="text-[12px] text-[var(--color-text-muted)] pt-1">
+  Calculated from {totalDemoReports} sample reports. Demonstration data only.
+</p>
             </div>
           </Card>
         </motion.div>

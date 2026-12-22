@@ -9,7 +9,7 @@ import { Eye, EyeOff, LogIn, Shield } from 'lucide-react';
 import { Card, Input, Button, Checkbox } from '@/components/ui';
 import { useToast } from '@/components/feedback/Toast';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { formatAuthError, getProfile, roleHomePath, signInWithPassword } from '@/lib/api/auth';
+import { formatAuthError, getProfile, signInWithPassword } from '@/lib/api/auth';
 
 const schema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
@@ -46,7 +46,7 @@ export function LoginPage() {
         return;
       }
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from || roleHomePath(profile.role), { replace: true });
+      navigate('/', { replace: true });
     } catch (e) {
       notify({ type: 'error', title: 'Sign-in failed', message: formatAuthError(e) });
     } finally {

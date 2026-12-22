@@ -13,6 +13,7 @@ export const citizenNav: NavItem[] = [
 
 export const staffNav: NavItem[] = [
   { labelKey: 'nav.overview', to: '/staff/dashboard', icon: 'LayoutDashboard', end: true },
+  { labelKey: 'nav.communityMap', to: '/staff/map', icon: 'Map' },
   { labelKey: 'nav.myTasks', to: '/staff/tasks', icon: 'ClipboardList' },
   { labelKey: 'nav.myResponsibilities', to: '/staff/responsibilities', icon: 'Building2' },
   { labelKey: 'nav.myWorkHistory', to: '/staff/work-history', icon: 'History' },
@@ -35,5 +36,6 @@ export const adminNav: NavItem[] = [
   { labelKey: 'nav.feedback', to: '/admin/feedback', icon: 'MessageSquarePlus' },
   { labelKey: 'nav.history', to: '/admin/history', icon: 'History' },
   { labelKey: 'nav.notifications', to: '/admin/notifications', icon: 'Bell' },
+  { labelKey: 'nav.myProfile', to: '/admin/profile', icon: 'User' },
   { labelKey: 'nav.settings', to: '/admin/settings', icon: 'Settings' },
 ];

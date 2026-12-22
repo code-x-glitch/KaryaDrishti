@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as Icons from 'lucide-react';
 import { Bell, ChevronLeft, ChevronRight, Menu, Search, X, LogOut, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -47,13 +47,15 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
   const sidebarContent = (isMobile: boolean) => (
     <div className="flex flex-col h-full">
       <div className={cn('flex items-center gap-3 px-4 h-[76px] border-b border-[var(--color-border)] shrink-0', collapsed && !isMobile && 'justify-center px-2')}>
-        <BrandMark size={36} />
-        {(!collapsed || isMobile) && (
-          <div className="min-w-0">
-            <p className="text-[16px] font-bold text-[var(--color-text)] leading-tight truncate">{t('brand.name')}</p>
-            <p className="text-[11px] font-medium truncate mt-0.5" style={{ color: roleColor }}>{roleLabel}</p>
-          </div>
-        )}
+                <Link to="/" className="flex min-w-0 items-center gap-3">
+          <BrandMark size={36} />
+          {(!collapsed || isMobile) && (
+            <div className="min-w-0">
+              <p className="text-[16px] font-bold text-[var(--color-text)] leading-tight truncate">{t('brand.name')}</p>
+              <p className="text-[11px] font-medium truncate mt-0.5" style={{ color: roleColor }}>{roleLabel}</p>
+            </div>
+          )}
+        </Link>
         {isMobile && (
           <button className="ml-auto p-2 rounded-[8px] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-alt)]" aria-label="Close menu" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></button>
         )}
@@ -167,7 +169,7 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
             </span>
           )}
 
-          <div className="hidden md:flex items-center flex-1 max-w-[420px] relative ml-2">
+          {/* <div className="hidden md:flex items-center flex-1 max-w-[420px] relative ml-2">
             <Search className="absolute left-3 h-4 w-4 text-[var(--color-text-muted)] pointer-events-none" />
             <input
               type="search"
@@ -177,16 +179,25 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
               readOnly
               title="Search placeholder (Phase 1)"
             />
-          </div>
+          </div> */}
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:block"><LanguageSelector /></div>
             <ThemeToggle />
-            <IconButton label={t('nav.notifications')} className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--color-amber)] ring-2 ring-[var(--color-surface)]" aria-hidden="true" />
-            </IconButton>
-            <button className="inline-flex items-center gap-2.5 pl-1.5 sm:pl-2 pr-1.5 py-1.5 rounded-[12px] hover:bg-[var(--color-surface-alt)] transition-colors" aria-label="User profile menu (placeholder)" type="button">
+            <IconButton
+  label={t('nav.notifications')}
+  className="relative"
+  onClick={() => navigate('/admin/notifications')}
+>
+  <Bell className="h-5 w-5" />
+  <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--color-amber)] ring-2 ring-[var(--color-surface)]" aria-hidden="true" />
+</IconButton>
+            <button
+  className="inline-flex items-center gap-2.5 pl-1.5 sm:pl-2 pr-1.5 py-1.5 rounded-[12px] hover:bg-[var(--color-surface-alt)] transition-colors"
+  aria-label="Open administrator profile"
+  type="button"
+  onClick={() => navigate('/admin/profile')}
+>
               <div className="hidden md:block text-right">
                 <p className="text-[13px] font-medium text-[var(--color-text)] leading-tight">{resolvedName}</p>
                 <p className="text-[11px] text-[var(--color-text-muted)] leading-tight">{resolvedRoleLabel}</p>

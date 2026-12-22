@@ -54,7 +54,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const classNames = cn(base, variants[variant], sizes[size], block && 'w-full', className);
   const content = (<>
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : leftIcon}
-      <span>{children}</span>
+      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+  {children}
+</span>
       {!loading && rightIcon}
     </>);
 
