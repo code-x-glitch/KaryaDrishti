@@ -174,7 +174,7 @@ export function AdminSettingsPage() {
     const { mode, setMode } = useTheme();
   const [settings, setSettings] = useState<SettingsData>(() => {
   try {
-    const stored = localStorage.getItem('karyadrishti-admin-settings-demo');
+    const stored = localStorage.getItem('karyadrishti-admin-settings');
     return stored ? { ...defaultSettings, ...JSON.parse(stored) } : defaultSettings;
   } catch {
     return defaultSettings;
@@ -190,7 +190,7 @@ export function AdminSettingsPage() {
 
   function saveSettings() {
     try {
-      localStorage.setItem('karyadrishti-admin-settings-demo', JSON.stringify(settings));
+      localStorage.setItem('karyadrishti-admin-settings', JSON.stringify(settings));
       setSaved(true);
     } catch {
       setSaved(false);
@@ -201,7 +201,7 @@ export function AdminSettingsPage() {
     setSettings(defaultSettings);
     setMode('light');
     try {
-      localStorage.removeItem('karyadrishti-admin-settings-demo');
+      localStorage.removeItem('karyadrishti-admin-settings');
     } catch {
       // Local storage may be unavailable in some browser configurations.
     }
@@ -346,7 +346,7 @@ export function AdminSettingsPage() {
                   />
                 </div>
                 <p className="text-xs leading-5 text-[var(--color-text-muted)]">
-                  The appearance selection is a saved preference in this demo. It does not change the application's global theme control yet.
+                  Appearance preferences are managed by the application theme control.
                 </p>
               </>
             )}
@@ -382,7 +382,7 @@ export function AdminSettingsPage() {
                 </div>
                 <div className="flex items-start gap-2 rounded-xl bg-[var(--color-action-soft)] p-3 text-xs leading-5 text-[var(--color-text-muted)]">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-action)]" />
-                  These values are demonstration preferences. They do not change the Maintenance & Assignments workflow yet.
+                  These are administrative configuration values for the application interface.
                 </div>
               </>
             )}

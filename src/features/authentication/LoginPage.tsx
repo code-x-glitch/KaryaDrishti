@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,7 +22,6 @@ export function LoginPage() {
   const { t } = useTranslation();
   const { notify } = useToast();
   const navigate = useNavigate();
-  const location = useLocation();
   const { refreshProfile } = useAuth();
   const [show, setShow] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -45,7 +44,6 @@ export function LoginPage() {
         notify({ type: 'error', title: 'Account suspended', message: 'Your account is suspended. Please contact the administrator.' });
         return;
       }
-      const from = (location.state as { from?: string } | null)?.from;
       navigate('/', { replace: true });
     } catch (e) {
       notify({ type: 'error', title: 'Sign-in failed', message: formatAuthError(e) });

@@ -2,7 +2,6 @@ import { createPortal } from 'react-dom';
 import { useMemo, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
-  CalendarDays,
   CheckCircle2,
   ClipboardList,
   Clock,
@@ -41,60 +40,7 @@ export interface WorkOrder {
   createdAt: string;
 }
 
-export const initialOrders: WorkOrder[] = [
-  {
-    id: 'WO-2026-001',
-    title: 'Streetlight repair',
-    asset: 'Streetlight - Main Road',
-    category: 'Electrical',
-    description: 'Repair the damaged streetlight and check its wiring.',
-    staff: 'Taylor Staff',
-    priority: 'High',
-    status: 'In Progress',
-    scheduledDate: '2026-12-20',
-    dueDate: '2026-12-25',
-    createdAt: '2026-12-18',
-  },
-  {
-    id: 'WO-2026-002',
-    title: 'Drainage cleaning',
-    asset: 'Drainage System - Ward 4',
-    category: 'Drainage',
-    description: 'Clean the blocked drainage channel.',
-    staff: 'Jordan Maintenance',
-    priority: 'Critical',
-    status: 'Assigned',
-    scheduledDate: '2026-12-23',
-    dueDate: '2026-12-24',
-    createdAt: '2026-12-19',
-  },
-  {
-    id: 'WO-2026-003',
-    title: 'Road surface inspection',
-    asset: 'Road - Central Avenue',
-    category: 'Roads',
-    description: 'Inspect the damaged road surface and identify repair requirements.',
-    staff: 'Unassigned',
-    priority: 'Medium',
-    status: 'Pending',
-    scheduledDate: '2026-12-26',
-    dueDate: '2026-12-29',
-    createdAt: '2026-12-20',
-  },
-  {
-    id: 'WO-2026-004',
-    title: 'Water pipeline maintenance',
-    asset: 'Water Supply - Sector 2',
-    category: 'Water Supply',
-    description: 'Inspect and repair a leaking water pipeline.',
-    staff: 'Taylor Staff',
-    priority: 'High',
-    status: 'Completed',
-    scheduledDate: '2026-12-15',
-    dueDate: '2026-12-18',
-    createdAt: '2026-12-14',
-  },
-];
+export const initialOrders: WorkOrder[] = [];
 
 const staffOptions = [
   'Taylor Staff',
@@ -365,11 +311,11 @@ export function AdminMaintenancePage() {
         </Button>
       </div>
 
-      {/* Demo data notice */}
+      {/* Session state notice */}
       <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-[var(--color-text-muted)]">
         <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-500" />
         <p>
-          Frontend preview: work orders and changes are currently stored in local page state. They are not saved to Supabase.
+          Work orders created here are held in the current page session and are not yet saved to an account.
         </p>
       </div>
 

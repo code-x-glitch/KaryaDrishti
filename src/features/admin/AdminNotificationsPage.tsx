@@ -14,7 +14,6 @@ import {
   UserRound,
   Wrench,
   X,
-  AlertTriangle,
   Package,
 } from 'lucide-react';
 
@@ -40,112 +39,7 @@ interface NotificationItem {
   actor: string;
 }
 
-const initialNotifications: NotificationItem[] = [
-  {
-    id: 'NTF-001',
-    title: 'New infrastructure report received',
-    message:
-      'A citizen submitted a new report about a damaged road surface near Central Avenue. Review the report and decide whether maintenance action is required.',
-    category: 'Reports',
-    priority: 'High',
-    date: '2026-12-22',
-    time: '10:45 AM',
-    read: false,
-    reference: 'KD-099',
-    actor: 'Rahul Sharma',
-  },
-  {
-    id: 'NTF-002',
-    title: 'Critical maintenance work pending',
-    message:
-      'The drainage cleaning work order for Ward 4 has critical priority. Please ensure the assigned maintenance team reviews the task.',
-    category: 'Maintenance',
-    priority: 'Critical',
-    date: '2026-12-22',
-    time: '09:30 AM',
-    read: false,
-    reference: 'WO-2026-002',
-    actor: 'System',
-  },
-  {
-    id: 'NTF-003',
-    title: 'Maintenance work started',
-    message:
-      'Taylor Staff has started the streetlight repair work scheduled for Main Road.',
-    category: 'Maintenance',
-    priority: 'Medium',
-    date: '2026-12-22',
-    time: '08:50 AM',
-    read: false,
-    reference: 'WO-2026-001',
-    actor: 'Taylor Staff',
-  },
-  {
-    id: 'NTF-004',
-    title: 'Staff application awaiting review',
-    message:
-      'A new maintenance staff application is waiting for administrator review and approval.',
-    category: 'Staff',
-    priority: 'High',
-    date: '2026-12-21',
-    time: '04:15 PM',
-    read: false,
-    reference: 'APP-006',
-    actor: 'System',
-  },
-  {
-    id: 'NTF-005',
-    title: 'Asset record updated',
-    message:
-      'The streetlight asset record was updated following a maintenance inspection.',
-    category: 'Assets',
-    priority: 'Low',
-    date: '2026-12-21',
-    time: '01:20 PM',
-    read: true,
-    reference: 'AST-001',
-    actor: 'Administrator',
-  },
-  {
-    id: 'NTF-006',
-    title: 'Drainage blockage report received',
-    message:
-      'A citizen reported a blocked drainage channel in Ward 4. The report is available for administrative review.',
-    category: 'Reports',
-    priority: 'Medium',
-    date: '2026-12-20',
-    time: '11:10 AM',
-    read: true,
-    reference: 'KD-100',
-    actor: 'Priya Nair',
-  },
-  {
-    id: 'NTF-007',
-    title: 'Water pipeline maintenance completed',
-    message:
-      'The assigned maintenance team marked the water pipeline inspection and repair task as completed.',
-    category: 'Maintenance',
-    priority: 'Medium',
-    date: '2026-12-19',
-    time: '03:40 PM',
-    read: true,
-    reference: 'WO-2026-004',
-    actor: 'Taylor Staff',
-  },
-  {
-    id: 'NTF-008',
-    title: 'System demonstration mode active',
-    message:
-      'The administrator dashboard is currently displaying local demonstration data. Live notification delivery will be enabled during backend integration.',
-    category: 'System',
-    priority: 'Low',
-    date: '2026-12-18',
-    time: '09:00 AM',
-    read: true,
-    reference: 'SYS-008',
-    actor: 'System',
-  },
-];
+const initialNotifications: NotificationItem[] = [];
 
 const categories = [
   'All categories',
@@ -315,10 +209,6 @@ export function AdminNotificationsPage() {
               staff applications, and important system updates.
             </p>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-medium text-[var(--color-text-muted)]">
-            <Bell className="h-3.5 w-3.5 text-[var(--color-action)]" />
-            Local demonstration
-          </span>
         </div>
       </div>
 
@@ -562,15 +452,6 @@ export function AdminNotificationsPage() {
       </section>
 
       {/* Information note */}
-      <div className="flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-xs leading-5 text-[var(--color-text-muted)]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-action)]" />
-        <p>
-          This page currently uses local demonstration notifications.
-          Changes made here are temporary and will reset when the page is reloaded.
-          Live alerts, delivery preferences, and permissions will be connected
-          during backend integration.
-        </p>
-      </div>
 
       {/* Details modal */}
       {selected && (

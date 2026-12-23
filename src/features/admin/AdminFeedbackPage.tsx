@@ -12,7 +12,6 @@ import {
   Send,
   UserRound,
   CalendarDays,
-  AlertTriangle,
 } from 'lucide-react';
 
 type FeedbackStatus = 'New' | 'Under Review' | 'Resolved' | 'Rejected';
@@ -31,86 +30,7 @@ interface FeedbackItem {
   response: string;
 }
 
-const initialFeedback: FeedbackItem[] = [
-  {
-    id: 'FB-2026-001',
-    title: 'Streetlights not working near the main road',
-    message:
-      'Several streetlights near the main road have stopped working. The area becomes very dark at night and creates safety concerns for pedestrians.',
-    citizen: 'Rahul Sharma',
-    email: 'rahul@example.com',
-    category: 'Electricity',
-    priority: 'High',
-    status: 'New',
-    date: '2026-12-20',
-    response: '',
-  },
-  {
-    id: 'FB-2026-002',
-    title: 'Suggestion for better waste collection',
-    message:
-      'Waste collection in our locality is irregular. A fixed collection schedule would help residents manage household waste more effectively.',
-    citizen: 'Priya Nair',
-    email: 'priya@example.com',
-    category: 'Sanitation',
-    priority: 'Medium',
-    status: 'Under Review',
-    date: '2026-12-19',
-    response: '',
-  },
-  {
-    id: 'FB-2026-003',
-    title: 'Request for road repair',
-    message:
-      'There are potholes near the school entrance. Please inspect the road and arrange repairs to improve safety.',
-    citizen: 'Arjun Kumar',
-    email: 'arjun@example.com',
-    category: 'Roads',
-    priority: 'High',
-    status: 'Resolved',
-    date: '2026-12-17',
-    response: 'The road repair request has been reviewed and marked as resolved in this demonstration.',
-  },
-  {
-    id: 'FB-2026-004',
-    title: 'Suggestion to add more public benches',
-    message:
-      'It would be helpful to install additional benches in the public park for senior citizens and families.',
-    citizen: 'Meera Rao',
-    email: 'meera@example.com',
-    category: 'Public Facilities',
-    priority: 'Low',
-    status: 'New',
-    date: '2026-12-16',
-    response: '',
-  },
-  {
-    id: 'FB-2026-005',
-    title: 'Drainage water overflowing',
-    message:
-      'The drainage channel near Ward 4 is overflowing during regular rainfall. Please inspect the drainage system.',
-    citizen: 'Kiran Patel',
-    email: 'kiran@example.com',
-    category: 'Drainage',
-    priority: 'High',
-    status: 'Under Review',
-    date: '2026-12-15',
-    response: '',
-  },
-  {
-    id: 'FB-2026-006',
-    title: 'Request for additional dustbins',
-    message:
-      'There are not enough dustbins around the market area. Additional bins could help maintain cleanliness.',
-    citizen: 'Ananya Das',
-    email: 'ananya@example.com',
-    category: 'Sanitation',
-    priority: 'Medium',
-    status: 'Rejected',
-    date: '2026-12-12',
-    response: 'This suggestion is being deferred in this demonstration due to existing infrastructure constraints.',
-  },
-];
+const initialFeedback: FeedbackItem[] = [];
 
 const statusOptions: FeedbackStatus[] = [
   'New',
@@ -251,9 +171,6 @@ export function AdminFeedbackPage() {
         <p className="mt-3 max-w-[760px] text-[15px] leading-[1.8] text-[var(--color-text-muted)]">
           Review community feedback, evaluate suggestions, and manage
           responses to improve local infrastructure and public services.
-        </p>
-        <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-          Demonstration data · Feedback changes are stored locally in this page only.
         </p>
       </div>
 
@@ -521,13 +438,6 @@ export function AdminFeedbackPage() {
         )}
       </section>
 
-      <div className="flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-xs leading-5 text-[var(--color-text-muted)]">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-action)]" />
-        <p>
-          This page uses demonstration feedback. Status updates and responses
-          remain local and are not sent to citizens or saved to a database.
-        </p>
-      </div>
 
       {/* Feedback details modal */}
       {selected && (
@@ -638,12 +548,12 @@ export function AdminFeedbackPage() {
                   value={response}
                   onChange={(event) => setResponse(event.target.value)}
                   rows={4}
-                  placeholder="Write an internal demonstration response..."
+                  placeholder="Write an internal response..."
                   className="w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-sm leading-6 text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-action)]"
                 />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-[11px] text-[var(--color-text-muted)]">
-                    Demo only. This response will not be emailed.
+                    This response is kept in the current page session and is not sent to the citizen.
                   </p>
                   <button
                     type="button"
@@ -660,7 +570,7 @@ export function AdminFeedbackPage() {
               {selected.response && (
                 <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-action-soft)] p-4">
                   <p className="text-xs font-semibold text-[var(--color-action)]">
-                    Saved demonstration response
+                    Saved response
                   </p>
                   <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--color-text)]">
                     {selected.response}

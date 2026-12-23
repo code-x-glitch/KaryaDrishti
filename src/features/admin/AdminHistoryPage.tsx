@@ -45,120 +45,7 @@ interface HistoryItem {
   location: string;
 }
 
-const initialHistory: HistoryItem[] = [
-  {
-    id: 'HIS-2026-001',
-    title: 'Streetlight repair work started',
-    description:
-      'Maintenance work was started to repair the damaged streetlight and inspect its electrical wiring.',
-    category: 'Maintenance',
-    status: 'In Progress',
-    actor: 'Taylor Staff',
-    role: 'Maintenance Staff',
-    date: '2026-12-22',
-    time: '10:30 AM',
-    reference: 'WO-2026-001',
-    location: 'Main Road',
-  },
-  {
-    id: 'HIS-2026-002',
-    title: 'Drainage cleaning assigned',
-    description:
-      'The drainage cleaning work order was assigned to the maintenance team for Ward 4.',
-    category: 'Maintenance',
-    status: 'Pending',
-    actor: 'Administrator',
-    role: 'Administrator',
-    date: '2026-12-21',
-    time: '02:15 PM',
-    reference: 'WO-2026-002',
-    location: 'Ward 4',
-  },
-  {
-    id: 'HIS-2026-003',
-    title: 'New road damage report submitted',
-    description:
-      'A citizen submitted a report regarding potholes and road surface damage near the school.',
-    category: 'Report',
-    status: 'Reviewed',
-    actor: 'Rahul Sharma',
-    role: 'Citizen',
-    date: '2026-12-21',
-    time: '11:45 AM',
-    reference: 'KD-099',
-    location: 'Central Avenue',
-  },
-  {
-    id: 'HIS-2026-004',
-    title: 'Water pipeline maintenance completed',
-    description:
-      'The pipeline inspection and repair task was marked as completed by the assigned staff member.',
-    category: 'Maintenance',
-    status: 'Completed',
-    actor: 'Taylor Staff',
-    role: 'Maintenance Staff',
-    date: '2026-12-20',
-    time: '04:20 PM',
-    reference: 'WO-2026-004',
-    location: 'Sector 2',
-  },
-  {
-    id: 'HIS-2026-005',
-    title: 'Streetlight asset updated',
-    description:
-      'The streetlight asset record was updated after an inspection of its current condition.',
-    category: 'Asset',
-    status: 'Completed',
-    actor: 'Administrator',
-    role: 'Administrator',
-    date: '2026-12-19',
-    time: '01:10 PM',
-    reference: 'AST-001',
-    location: 'Main Road',
-  },
-  {
-    id: 'HIS-2026-006',
-    title: 'Staff application reviewed',
-    description:
-      'A maintenance staff application was reviewed by the administrator.',
-    category: 'User',
-    status: 'Reviewed',
-    actor: 'Administrator',
-    role: 'Administrator',
-    date: '2026-12-18',
-    time: '12:05 PM',
-    reference: 'APP-006',
-    location: 'Administration',
-  },
-  {
-    id: 'HIS-2026-007',
-    title: 'Drainage blockage report received',
-    description:
-      'A citizen reported a blocked drainage channel requiring inspection and cleaning.',
-    category: 'Report',
-    status: 'Pending',
-    actor: 'Priya Nair',
-    role: 'Citizen',
-    date: '2026-12-17',
-    time: '09:35 AM',
-    reference: 'KD-100',
-    location: 'Ward 4',
-  },
-  {
-    id: 'HIS-2026-008',
-    title: 'Asset registry reviewed',
-    description:
-      'The administrator reviewed the available infrastructure asset records.',
-    category: 'System',
-    status: 'Completed',
-    actor: 'Administrator',
-    role: 'Administrator',
-    date: '2026-12-16',
-    time: '03:40 PM',
-    reference: 'SYS-008',
-    location: 'Administration',
-  },
-];
+const initialHistory: HistoryItem[] = [];
 
 const categories: Array<'All categories' | ActivityCategory> = [
   'All categories',
@@ -339,7 +226,7 @@ export function AdminHistoryPage() {
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = 'karyadrishti-history-demo.csv';
+    link.download = 'karyadrishti-history.csv';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -358,9 +245,6 @@ export function AdminHistoryPage() {
           Review system activities, maintenance updates, asset changes,
           and administrative actions in one place.
         </p>
-        <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-          Demonstration data · These records are not connected to the live database.
-        </p>
       </div>
 
       {/* Summary cards */}
@@ -369,7 +253,7 @@ export function AdminHistoryPage() {
           {
             label: 'Total activities',
             value: history.length,
-            description: 'Recorded demonstration activities',
+            description: 'Recorded activities',
             icon: ClipboardList,
             color: 'text-[var(--color-action)]',
             background: 'bg-[var(--color-action-soft)]',
@@ -648,14 +532,6 @@ export function AdminHistoryPage() {
       </section>
 
       {/* Information note */}
-      <div className="flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-xs leading-5 text-[var(--color-text-muted)]">
-        <Activity className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-action)]" />
-        <p>
-          This history page currently displays local demonstration records.
-          Real audit logs, timestamps, and access permissions will be connected
-          during the backend integration phase.
-        </p>
-      </div>
 
       {/* Activity details modal */}
       {selected && (

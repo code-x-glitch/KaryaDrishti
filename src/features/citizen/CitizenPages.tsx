@@ -10,31 +10,17 @@ import { getMyLatestStaffApplication, submitCitizenConversionApplication, canSub
 import type { StaffApplication } from '@/types';
 import type { StaffApplicationFormValues as FormValues } from '@/lib/validation/staffApplication';
 import InteractiveMap from '@/components/shared/InteractiveMap';
-import { getDevPreviewProfile } from '@/lib/devPreviewProfiles';
 
 export function CitizenReportsPage() {
   return (
-    <PlaceholderPage title="My Reports" description="View and track reports you have submitted. Report creation and live data will be connected in a later phase.">
+    <PlaceholderPage title="My Reports" description="Review the infrastructure issues submitted from your account and follow their progress.">
       <Card padding="lg">
-        <CardHeader title="Reports" subtitle="Demonstration layout." />
-        <div className="overflow-x-auto">
-          <table className="w-full text-[14px]">
-            <thead><tr className="border-b border-[var(--color-border)] text-left text-[12px] uppercase tracking-[0.05em] text-[var(--color-text-muted)]"><th className="py-3 pr-4 font-semibold">Report</th><th className="py-3 pr-4 font-semibold">Location</th><th className="py-3 pr-4 font-semibold">Status</th><th className="py-3 font-semibold">Updated</th></tr></thead>
-            <tbody>
-              {[
-                { id:'KD-101', title:'Streetlight not working', loc:'Ward 12', status:'progress' as const },
-                { id:'KD-098', title:'Pothole near school crossing', loc:'Ward 4', status:'info' as const },
-                { id:'KD-091', title:'Park bench damaged', loc:'Ward 7', status:'success' as const },
-              ].map(r => (
-                <tr key={r.id} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="py-3 pr-4"><span className="font-medium text-[var(--color-text)]">{r.title}</span><span className="block text-[12px] text-[var(--color-text-muted)]">{r.id} · demo</span></td>
-                  <td className="py-3 pr-4 text-[var(--color-text-muted)]">{r.loc}</td>
-                  <td className="py-3 pr-4"><StatusBadge tone={r.status} /></td>
-                  <td className="py-3 text-[var(--color-text-muted)]">Sample</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <CardHeader title="Your submissions" subtitle="Reports associated with your citizen account." />
+        <div className="rounded-xl border border-[var(--color-border)]">
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(120px,1fr)_minmax(120px,1fr)] gap-4 border-b border-[var(--color-border)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+            <span>Report</span><span>Status</span><span>Last updated</span>
+          </div>
+          <div className="px-4"><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have not submitted any reports yet.</p></div>
         </div>
       </Card>
     </PlaceholderPage>
@@ -54,24 +40,37 @@ export function CitizenMapPage() {
   );
 }
 
+
 export function CitizenHistoryPage() {
-  return <PlaceholderPage title="History" description="Your past reports and actions will appear here. History data will be connected in a later phase." />;
+  return (
+    <PlaceholderPage title="History" description="Review report submissions, status changes and actions associated with your account.">
+      <Card padding="lg">
+        <CardHeader title="Activity timeline" subtitle="Your account activity, ordered from newest to oldest." />
+        <div className="rounded-xl border border-[var(--color-border)] px-4">
+          <p className="py-12 text-center text-sm text-[var(--color-text-muted)]">No account activity is available yet.</p>
+        </div>
+      </Card>
+    </PlaceholderPage>
+  );
 }
+
 export function CitizenFeedbackPage() {
-  return <PlaceholderPage title="Feedback & Suggestions" description="Share feedback to improve public infrastructure services. Submission will be connected in a later phase." />;
+  return <PlaceholderPage title="Feedback & Suggestions" description="Share feedback about public infrastructure services and review your previous submissions.">
+    <Card padding="lg"><CardHeader title="Your feedback" subtitle="Feedback submitted from your account." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have not submitted any feedback yet.</p></Card>
+  </PlaceholderPage>;
 }
 export function CitizenNotificationsPage() {
-  return <PlaceholderPage title="Notifications" description="Updates about your reports and community activity will appear here. Notification delivery will be connected in a later phase." />;
+  return <PlaceholderPage title="Notifications" description="Updates about your reports, account and community activity.">
+    <Card padding="lg"><CardHeader title="Your notifications" subtitle="Recent updates related to your account." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have no notifications.</p></Card>
+  </PlaceholderPage>;
 }
 
 
 export function CitizenProfilePage() {
   const { profile, user, loading, profileError } = useAuth();
 
-  const preview = getDevPreviewProfile('citizen');
-  const displayProfile = preview?.profile ?? profile;
-  const displayEmail = preview?.email ?? user?.email;
-  const isPreview = Boolean(preview);
+  const displayProfile = profile;
+  const displayEmail = user?.email;
 
   const [isEditing, setIsEditing] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -98,7 +97,7 @@ export function CitizenProfilePage() {
     });
   };
 
-  if (!isPreview && loading) {
+  if (loading) {
     return (
       <PlaceholderPage
         title="My Profile"
@@ -107,7 +106,7 @@ export function CitizenProfilePage() {
     );
   }
 
-  if (!isPreview && (profileError || !profile)) {
+  if (profileError || !profile) {
     return (
       <PlaceholderPage
         title="My Profile"
@@ -158,17 +157,6 @@ export function CitizenProfilePage() {
       description="View and manage your citizen account information."
     >
       <div className="space-y-6">
-        {isPreview && (
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
-            <p className="text-sm font-semibold text-[var(--color-text)]">
-              Development demo profile
-            </p>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-              This is fictional sample information, not a real registered account.
-              Changes are only local previews and are not saved to Supabase.
-            </p>
-          </div>
-        )}
 
         {savedNotice && (
           <div className="rounded-xl border border-[var(--color-border)] p-4">

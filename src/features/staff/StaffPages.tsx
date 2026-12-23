@@ -3,7 +3,6 @@ import { Card, CardHeader, StatusBadge } from '@/components/ui';
 import InteractiveMap from '@/components/shared/InteractiveMap';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useEffect, useState } from 'react';
-import { getDevPreviewProfile } from '@/lib/devPreviewProfiles';
 
 export function StaffMapPage() {
   return (
@@ -20,39 +19,26 @@ export function StaffMapPage() {
 
 export function StaffTasksPage() {
   return (
-    <PlaceholderPage title="My Assigned Tasks" description="Tasks assigned to you by administrators. Task workflows will be connected in a later phase.">
+    <PlaceholderPage title="My Assigned Tasks" description="Review maintenance work orders assigned to your account, including their priority, location and due dates.">
       <Card padding="lg">
-        <CardHeader title="Assigned tasks" subtitle="Demonstration layout." />
-        <div className="space-y-3">
-          {[
-            { id:'TSK-21', title:'Repair streetlight', status:'progress' as const },
-            { id:'TSK-18', title:'Fill pothole', status:'awaiting' as const },
-            { id:'TSK-15', title:'Replace park bench', status:'verification' as const },
-          ].map(t => (
-            <div key={t.id} className="flex items-center justify-between gap-4 p-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-bg)]">
-              <div><p className="text-[14px] font-medium text-[var(--color-text)]">{t.title}</p><p className="text-[12px] text-[var(--color-text-muted)]">{t.id} · demo</p></div>
-              <StatusBadge tone={t.status} />
-            </div>
-          ))}
-        </div>
+        <CardHeader title="Assigned tasks" subtitle="Work orders currently assigned to you." />
+        <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">No tasks have been assigned to you.</div>
       </Card>
     </PlaceholderPage>
   );
 }
 
-export function StaffResponsibilitiesPage() { return <PlaceholderPage title="My Responsibilities" description="Assets and areas assigned to you. Responsibility management will be connected in a later phase." />; }
-export function StaffWorkHistoryPage() { return <PlaceholderPage title="My Work History" description="Completed work and maintenance history. History data will be connected in a later phase." />; }
-export function StaffCalendarPage() { return <PlaceholderPage title="Personal Maintenance Calendar" description="Your maintenance schedule and reminders. Calendar data will be connected in a later phase." />; }
-export function StaffNotificationsPage() { return <PlaceholderPage title="Notifications" description="Task updates and reminders will appear here. Notification delivery will be connected in a later phase." />; }
+export function StaffResponsibilitiesPage() { return <PlaceholderPage title="My Responsibilities" description="Review the assets and service areas assigned to your account."><Card padding="lg"><CardHeader title="Assigned areas and assets" subtitle="Your current maintenance responsibilities." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No assets or service areas have been assigned to you.</p></Card></PlaceholderPage>; }
+export function StaffWorkHistoryPage() { return <PlaceholderPage title="My Work History" description="Review completed maintenance work and the actions recorded for each assignment."><Card padding="lg"><CardHeader title="Completed work" subtitle="Your completed maintenance assignments." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No completed work is available.</p></Card></PlaceholderPage>; }
+export function StaffCalendarPage() { return <PlaceholderPage title="Personal Maintenance Calendar" description="Review upcoming maintenance assignments and scheduled work."><Card padding="lg"><CardHeader title="Upcoming schedule" subtitle="Dates and deadlines for your assigned work." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">There are no scheduled maintenance activities.</p></Card></PlaceholderPage>; }
+export function StaffNotificationsPage() { return <PlaceholderPage title="Notifications" description="Updates about assigned tasks, deadlines and maintenance activity."><Card padding="lg"><CardHeader title="Your notifications" subtitle="Recent work and account updates." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have no notifications.</p></Card></PlaceholderPage>; }
 
 
 export function StaffProfilePage() {
   const { profile, user, loading, profileError } = useAuth();
 
-  const preview = getDevPreviewProfile('staff');
-  const displayProfile = preview?.profile ?? profile;
-  const displayEmail = preview?.email ?? user?.email;
-  const isPreview = Boolean(preview);
+  const displayProfile = profile;
+  const displayEmail = user?.email;
 
   const [isEditing, setIsEditing] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -79,7 +65,7 @@ export function StaffProfilePage() {
     });
   };
 
-  if (!isPreview && loading) {
+  if (loading) {
     return (
       <PlaceholderPage
         title="My Profile"
@@ -88,7 +74,7 @@ export function StaffProfilePage() {
     );
   }
 
-  if (!isPreview && (profileError || !profile)) {
+  if (profileError || !profile) {
     return (
       <PlaceholderPage
         title="My Profile"
@@ -139,17 +125,6 @@ export function StaffProfilePage() {
       description="View and manage your maintenance staff account information."
     >
       <div className="space-y-6">
-        {isPreview && (
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
-            <p className="text-sm font-semibold text-[var(--color-text)]">
-              Development demo profile
-            </p>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-              This is fictional sample information, not a real registered account.
-              Changes are only local previews and are not saved to Supabase.
-            </p>
-          </div>
-        )}
 
         {savedNotice && (
           <div className="rounded-xl border border-[var(--color-border)] p-4">
@@ -349,4 +324,4 @@ export function StaffProfilePage() {
 }
 
 
-export function StaffSettingsPage() { return <PlaceholderPage title="Settings" description="Manage your preferences. Account-level settings will be connected in a later phase." />; }
+export function StaffSettingsPage() { return <PlaceholderPage title="Settings" description="Review your account and application preferences."><Card padding="lg"><CardHeader title="Account preferences" subtitle="Your current account preferences." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No additional preferences are configured.</p></Card></PlaceholderPage>; }

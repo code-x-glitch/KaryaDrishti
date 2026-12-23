@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as Icons from 'lucide-react';
-import { Bell, ChevronLeft, ChevronRight, Menu, Search, X, LogOut, Sparkles } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, Menu, X, LogOut, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/shared/Brand';

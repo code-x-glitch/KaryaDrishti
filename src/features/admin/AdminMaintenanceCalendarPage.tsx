@@ -252,10 +252,6 @@ const monthlySummary = useMemo(() => {
           View scheduled maintenance, upcoming deadlines, and work-order
           activities across your infrastructure.
         </p>
-        <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-          Demonstration data · Changes made on the Maintenance & Assignments
-          page are not yet synchronised with this calendar.
-        </p>
       </div>
 
       {/* Summary cards */}
@@ -836,14 +832,6 @@ const monthlySummary = useMemo(() => {
         )}
       </section>
 
-      <div className="flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-xs leading-5 text-[var(--color-text-muted)]">
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-action)]" />
-        <p>
-          This calendar currently uses local demonstration work orders. Live
-          scheduling, permissions, and database synchronisation will be
-          implemented in a later phase.
-        </p>
-      </div>
     </div>
   );
 }

@@ -11,7 +11,6 @@ import {
   Pencil,
   Trash2,
   X,
-  MapPin,
   RotateCcw,
 } from 'lucide-react';
 
@@ -111,67 +110,7 @@ const emptyAsset: Omit<Asset, 'id'> = {
   notes: '',
 };
 
-const demoAssets: Asset[] = [
-  {
-    ...emptyAsset,
-    id: 'AST-2026-000001',
-    name: 'Main Road Streetlight',
-    category: 'Streetlights',
-    assetType: 'LED Streetlight',
-    department: 'Electrical Department',
-    latitude: '12.97160',
-    longitude: '77.59460',
-    address: 'Main Road',
-    area: 'Central Ward',
-    condition: 'Good',
-    status: 'Active',
-    installationDate: '2025-04-12',
-    manufacturer: 'Demo Manufacturer',
-  },
-  {
-    ...emptyAsset,
-    id: 'AST-2026-000002',
-    name: 'Community Water Pipeline',
-    category: 'Water Supply',
-    assetType: 'Pipeline',
-    department: 'Water Department',
-    latitude: '',
-    longitude: '',
-    area: 'North Ward',
-    condition: 'Fair',
-    status: 'Under Maintenance',
-    installationDate: '2024-08-20',
-  },
-  {
-    ...emptyAsset,
-    id: 'AST-2026-000003',
-    name: 'Public Park',
-    category: 'Parks and Playgrounds',
-    assetType: 'Community Park',
-    department: 'Parks Department',
-    latitude: '12.93520',
-    longitude: '77.62450',
-    address: 'Community Park Road',
-    area: 'South Ward',
-    condition: 'Excellent',
-    status: 'Active',
-    installationDate: '2023-06-15',
-  },
-  {
-    ...emptyAsset,
-    id: 'AST-2026-000004',
-    name: 'Public Drainage Line',
-    category: 'Drainage Systems',
-    assetType: 'Stormwater Drain',
-    department: 'Sanitation Department',
-    latitude: '',
-    longitude: '',
-    area: 'East Ward',
-    condition: 'Poor',
-    status: 'Inactive',
-    installationDate: '2022-02-10',
-  },
-];
+const initialAssets: Asset[] = [];
 
 function createAssetId(number: number) {
   return `AST-${new Date().getFullYear()}-${String(number).padStart(6, '0')}`;
@@ -226,7 +165,7 @@ function validCoordinates(latitude: string, longitude: string): Coordinates | nu
 }
 
 export function AdminAssetsPage() {
-  const [assets, setAssets] = useState<Asset[]>(demoAssets);
+  const [assets, setAssets] = useState<Asset[]>(initialAssets);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');

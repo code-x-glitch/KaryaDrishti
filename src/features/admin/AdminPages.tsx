@@ -6,30 +6,14 @@ import { useEffect, useState } from 'react';
 import { Button, Input } from '@/components/ui';
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
 import { AdminMaintenanceCalendarPage } from './AdminMaintenanceCalendarPage';
-import { AdminFeedbackPage } from './AdminFeedbackPage';
-
-function TableShell({ title, cols, rows }: { title: string; cols: string[]; rows: (string | React.ReactNode)[][] }) {
-  return (
-    <Card padding="lg">
-      <CardHeader title={title} subtitle="Demonstration layout. Live data/actions in a later phase." />
-      <div className="overflow-x-auto">
-        <table className="w-full text-[14px]">
-          <thead><tr className="border-b border-[var(--color-border)] text-left text-[12px] uppercase tracking-[0.05em] text-[var(--color-text-muted)]">{cols.map((c) => <th key={c} className="py-3 pr-4 font-semibold">{c}</th>)}</tr></thead>
-          <tbody>{rows.map((row, i) => <tr key={i} className="border-b border-[var(--color-border)] last:border-0">{row.map((cell, j) => <td key={`${i}-${j}`} className="py-3 pr-4 text-[var(--color-text-muted)] first:text-[var(--color-text)] first:font-medium">{cell}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-    </Card>
-  );
-}
 
 export function AdminReportsPage() {
   return (
-    <PlaceholderPage title="Reports" description="Manage and review infrastructure reports. Review, assignment, and status workflows will be connected in a later phase.">
-      <TableShell title="Reports" cols={['Report', 'Category', 'Status', 'Priority']} rows={[
-        [<span key="r1"><span>Streetlight not working</span><span className="block text-[12px] text-[var(--color-text-muted)] font-normal">KD-101 · demo</span></span>, 'Electrical', <StatusBadge key="s1" tone="progress" />, 'High'],
-        [<span key="r2"><span>Drainage blockage</span><span className="block text-[12px] text-[var(--color-text-muted)] font-normal">KD-100 · demo</span></span>, 'Sanitation', <StatusBadge key="s2" tone="awaiting" />, 'Medium'],
-        [<span key="r3"><span>Pothole near school</span><span className="block text-[12px] text-[var(--color-text-muted)] font-normal">KD-099 · demo</span></span>, 'Roads', <StatusBadge key="s3" tone="info" />, 'High'],
-      ]} />
+    <PlaceholderPage title="Reports" description="Review, prioritize and manage infrastructure reports submitted by citizens.">
+      <Card padding="lg">
+        <CardHeader title="Infrastructure reports" subtitle="All reports available to the administration." />
+        <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">No reports have been submitted yet.</div>
+      </Card>
     </PlaceholderPage>
   );
 }
@@ -41,15 +25,15 @@ export function AdminCalendarPage() {
 }
 export function AdminUsersPage() {
   return (
-    <PlaceholderPage title="Users" description="Manage citizens, staff, and administrator accounts. User management will be connected in a later phase.">
-      <TableShell title="Users" cols={['Name', 'Role', 'Status', 'Joined']} rows={[
-        ['Sample Citizen', 'Citizen', <StatusBadge key="u1" tone="success" label="Active" />, 'Demo'],
-        ['Sample Staff Member', 'Maintenance Staff', <StatusBadge key="u2" tone="success" label="Active" />, 'Demo'],
-        ['Sample Applicant', 'Staff applicant', <StatusBadge key="u3" tone="awaiting" label="Pending" />, 'Demo'],
-      ]} />
+    <PlaceholderPage title="Users" description="Review citizen, maintenance staff and administrator accounts.">
+      <Card padding="lg">
+        <CardHeader title="Registered users" subtitle="Accounts available in the system." />
+        <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">No user records are available.</div>
+      </Card>
     </PlaceholderPage>
   );
 }
+
 export function AdminAnalyticsPage() {
   return <AnalyticsPage />;
 }

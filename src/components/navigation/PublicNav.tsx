@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { publicLinks, type PublicLink } from './publicNavConfig';
+import { publicLinks } from './publicNavConfig';
 
 interface NavItemProps {
   item: {
@@ -58,7 +58,8 @@ function NavItem({ item, indicatorId, mobile, wide, onNavigate }: NavItemProps) 
 }
 
 export function PublicNav() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, signOut } = useAuth();
+const navigate = useNavigate();
   const dashboardLink = !loading && user && profile
   ? {
       key: `nav.${profile.role}`,
@@ -69,6 +70,15 @@ export function PublicNav() {
   const navLinks = dashboardLink
   ? [...publicLinks, dashboardLink]
   : publicLinks;
+  const handleSignOut = async () => {
+  try {
+    await signOut();
+    setOpen(false);
+    navigate('/', { replace: true });
+  } catch (error) {
+    console.error('Sign out failed:', error);
+  }
+};
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -140,7 +150,7 @@ export function PublicNav() {
 
           {/* Keep the brand compact so navigation and account actions never collide. */}
           <nav className="hidden min-[1200px]:flex min-w-0 flex-1 items-center justify-between gap-1" aria-label="Primary">
-            {publicLinks.map((item, i) => (
+            {navLinks.map((item) => (
   <div
     key={item.to}
     className={
@@ -202,16 +212,25 @@ export function PublicNav() {
           </nav>
 
           
+
 <div className="hidden min-[1200px]:flex shrink-0 items-center justify-end gap-2">
   <LanguageSelector />
   <ThemeToggle />
-  <div className="w-px h-6 bg-[var(--color-border)] mx-1 hidden min-[1680px]:block" aria-hidden="true" />
+
+  <div
+    className="w-px h-6 bg-[var(--color-border)] mx-1 hidden min-[1680px]:block"
+    aria-hidden="true"
+  />
 
   {!loading && !user && (
     <>
-      <Link to="/login" className="inline-flex h-10 items-center rounded-[10px] px-2 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] whitespace-nowrap">
+      <Link
+        to="/login"
+        className="inline-flex h-10 items-center rounded-[10px] px-2 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] whitespace-nowrap"
+      >
         {t('nav.login')}
       </Link>
+
       <Link to="/register" className="shrink-0">
         <Button size="sm" magnetic rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
           {t('nav.register')}
@@ -219,7 +238,32 @@ export function PublicNav() {
       </Link>
     </>
   )}
+
+  {!loading && user && profile && (
+    <>
+      <Link
+        to={`/${profile.role}/profile`}
+        className="inline-flex h-10 items-center gap-2 rounded-[10px] px-3 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-text)] whitespace-nowrap"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] font-semibold">
+          {profile.full_name?.charAt(0)?.toUpperCase() || 'U'}
+        </span>
+        <span className="max-w-[120px] truncate">
+          {profile.full_name || t('common.profile')}
+        </span>
+      </Link>
+
+      <button
+        type="button"
+        onClick={handleSignOut}
+        className="inline-flex h-10 items-center rounded-[10px] px-3 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-text)] whitespace-nowrap"
+      >
+        {t('nav.logout')}
+      </button>
+    </>
+  )}
 </div>
+
 
 
           {/* Small-screen controls. */}
@@ -254,7 +298,7 @@ export function PublicNav() {
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="container-wide py-4 flex flex-col gap-1 max-h-[calc(100dvh-76px)] overflow-y-auto" aria-label="Mobile">
-              {publicLinks.map((item, i) => (
+              {navLinks.map((item, i) => (
                 <motion.div
                   key={item.to}
                   initial={reduce ? false : { opacity: 0, x: -8 }}
@@ -278,6 +322,38 @@ export function PublicNav() {
     </Link>
   </div>
 )}
+
+{!loading && user && profile && (
+  <div className="flex flex-col gap-3 pt-4 mt-3 border-t border-[var(--color-border)]">
+    <Link
+      to={`/${profile.role}/profile`}
+      onClick={() => setOpen(false)}
+      className="flex items-center gap-3 rounded-[10px] p-3 hover:bg-[var(--color-surface-alt)] transition-colors"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] font-semibold">
+        {profile.full_name?.charAt(0)?.toUpperCase() || 'U'}
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold text-[var(--color-text)]">
+          {profile.full_name || t('common.profile')}
+        </span>
+        <span className="block text-xs text-[var(--color-text-muted)]">
+          {t(`nav.${profile.role}`)}
+        </span>
+      </span>
+    </Link>
+
+    <Button
+      variant="secondary"
+      block
+      onClick={handleSignOut}
+    >
+      {t('nav.logout')}
+    </Button>
+  </div>
+)}
+
             </div>
           </motion.div>
         )}

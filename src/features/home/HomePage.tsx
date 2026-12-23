@@ -2,12 +2,12 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, MapPin, ClipboardCheck, ShieldCheck, Clock,
-  Building2, AlertTriangle, CheckCircle2, Users, ChevronDown, CalendarDays,
-  MessageSquarePlus, Phone, Mail, CircleDot, Search, Sparkles,
+  ArrowRight, MapPin, ClipboardCheck, ShieldCheck,
+  Building2, CheckCircle2, Users, ChevronDown, CalendarDays,
+  MessageSquarePlus, Phone, Mail, Search, Sparkles,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, StatusBadge } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import InteractiveMap from '@/components/shared/InteractiveMap';
 import { easeOut, motionDur } from '@/lib/motion';
@@ -50,19 +50,6 @@ export function HomePage() {
   };
   const onHeroLeave = () => setPointer({ x: 0, y: 0 });
 
-  const stats = [
-    { label: 'Reports tracked', value: '—', note: 'Live data in a later phase', icon: <ClipboardCheck className="h-5 w-5" />, tone: 'teal' as const },
-    { label: 'Issues resolved', value: '—', note: 'Live data in a later phase', icon: <CheckCircle2 className="h-5 w-5" />, tone: 'navy' as const },
-    { label: 'Assets monitored', value: '—', note: 'Live data in a later phase', icon: <Building2 className="h-5 w-5" />, tone: 'amber' as const },
-    { label: 'Avg. response', value: '—', note: 'Live data in a later phase', icon: <Clock className="h-5 w-5" />, tone: 'aqua' as const },
-  ];
-
-  const toneStyles = {
-    teal: 'bg-[rgba(8,126,139,0.1)] text-[var(--color-teal)]',
-    navy: 'bg-[rgba(18,59,93,0.08)] text-[var(--color-navy)] dark:bg-[rgba(66,183,165,0.12)] dark:text-[var(--color-aqua)]',
-    amber: 'bg-[rgba(230,162,60,0.12)] text-[#B7791F] dark:text-[#E6A23C]',
-    aqua: 'bg-[rgba(66,183,165,0.12)] text-[#2E9B8A] dark:text-[#42B7A5]',
-  };
 
   return (
     <div className="overflow-x-clip">
@@ -223,48 +210,11 @@ export function HomePage() {
               </motion.div>
 
               <p className="mt-3 text-[11px] text-[var(--color-text-muted)] px-1">
-                Placeholder illustration. Final custom 3D city infrastructure artwork will be supplied by the project owner.
+                Illustrative overview of the public infrastructure services managed through KaryaDrishti.
               </p>
             </motion.div>
           </div>
         </motion.div>
-      </section>
-
-      {/* Live Overview */}
-      <section className="container-wide section-block">
-        <Reveal>
-          <div className="flex items-end justify-between gap-6 flex-wrap section-heading">
-            <div>
-              <p className="section-kicker">Public snapshot</p>
-              <h2 className="section-title">{t('home.overviewTitle')}</h2>
-              <p className="section-lead">{t('home.overviewBody')}</p>
-            </div>
-            <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] px-3.5 py-2 rounded-full shadow-[var(--shadow-xs)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber)]" />
-              {t('common.demoData')}
-            </span>
-          </div>
-        </Reveal>
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.06}>
-              <Card padding="none" className="h-full group hover:shadow-[var(--shadow-md)] transition-all duration-300 hover:-translate-y-[2px] overflow-hidden">
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className={cn('h-11 w-11 rounded-[12px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105', toneStyles[s.tone])}>
-                      {s.icon}
-                    </div>
-                    <span className="text-[11px] font-medium text-[var(--color-text-muted)] bg-[var(--color-surface-alt)] px-2 py-1 rounded-md border border-[var(--color-border)]">Live later</span>
-                  </div>
-                  <p className="mt-6 text-[34px] font-bold tracking-[-0.02em] text-[var(--color-text)] leading-none">{s.value}</p>
-                  <p className="mt-2 text-[14px] font-medium text-[var(--color-text)]">{s.label}</p>
-                  <p className="mt-1.5 text-[12px] text-[var(--color-text-muted)] leading-relaxed">{s.note}</p>
-                </div>
-                <div className="h-1 w-full bg-[linear-gradient(90deg,var(--color-teal),var(--color-aqua))] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </Card>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       {/* Map + Recent Reports */}
@@ -299,38 +249,10 @@ export function HomePage() {
                     Search reports <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-                <div className="p-4 sm:p-5 space-y-3">
-                  {[
-                    { title: 'Streetlight not working', area: 'Ward 12, Main Road', status: 'progress' as const, time: 'Sample', icon: <AlertTriangle className="h-4 w-4" /> },
-                    { title: 'Pothole near school crossing', area: 'Ward 4, School Street', status: 'info' as const, time: 'Sample', icon: <CircleDot className="h-4 w-4" /> },
-                    { title: 'Park bench damaged', area: 'Ward 7, Central Park', status: 'success' as const, time: 'Sample', icon: <CheckCircle2 className="h-4 w-4" /> },
-                    { title: 'Drainage blockage reported', area: 'Ward 2, Market Area', status: 'awaiting' as const, time: 'Sample', icon: <Clock className="h-4 w-4" /> },
-                  ].map((r, i) => (
-                    <motion.div
-                      key={r.title}
-                      initial={reduce ? false : { opacity: 0, x: 10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.35, delay: i * 0.05, ease: EASE }}
-                      className="group flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)] hover:border-[color-mix(in_srgb,var(--color-action)_25%,var(--color-border))] transition-all duration-200"
-                    >
-                      <div className="h-10 w-10 rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-                        {r.icon}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[14px] font-medium text-[var(--color-text)] truncate" title={r.title}>{r.title}</p>
-                        <p className="text-[12px] text-[var(--color-text-muted)] truncate mt-0.5" title={r.area}>{r.area}</p>
-                      </div>
-                      <div className="shrink-0 max-w-full text-right ml-auto">
-                        <StatusBadge tone={r.status} />
-                        <p className="text-[11px] text-[var(--color-text-muted)] mt-1.5">{r.time}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                  <p className="text-[12px] text-[var(--color-text-muted)] pt-2 flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-[var(--color-text-muted)]" />
-                    {t('common.demoData')}
-                  </p>
+                <div className="p-4 sm:p-5">
+                  <div className="rounded-xl border border-[var(--color-border)]">
+                    <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">There are no public reports available to display.</p>
+                  </div>
                 </div>
               </Card>
             </Reveal>
@@ -407,7 +329,7 @@ export function HomePage() {
             <h3 className="text-[24px] sm:text-[28px] font-semibold text-[var(--color-text)] tracking-[-0.01em] mb-5">Common questions</h3>
             <div className="space-y-3">
               {[
-                { q: 'Who can report an issue?', a: 'Citizens can report public infrastructure problems. The reporting workflow will be enabled in a later phase; Phase 1 provides the visual entry point.' },
+                { q: 'Who can report an issue?', a: 'Citizens submit an issue with its category, location and description. Administrators review the report, assign maintenance work when needed, and publish status updates as the issue progresses.' },
                 { q: 'How is progress tracked?', a: 'Each report moves through clear statuses so citizens, staff, and administrators share the same view of progress and resolution.' },
                 { q: 'Is this an official government system?', a: 'KaryaDrishti is an academic project foundation designed for civic infrastructure management use cases. Official deployment details are configured by the deploying authority.' },
                 { q: 'What kinds of issues can be managed?', a: 'Roads, streetlights, drainage, public facilities, parks, and other civic assets can be represented through the platform’s report and asset workflows.' },
@@ -486,7 +408,7 @@ export function HomePage() {
               <div className="mt-6 space-y-4 flex-1">
                 <div className="flex gap-3">
                   <div className="h-10 w-10 rounded-[10px] bg-[var(--color-surface-alt)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-action)] shrink-0"><MapPin className="h-4 w-4" /></div>
-                  <div><p className="text-[13px] font-medium text-[var(--color-text)]">Office</p><p className="text-[13px] text-[var(--color-text-muted)] mt-0.5">Configured by deploying authority (placeholder)</p></div>
+                  <div><p className="text-[13px] font-medium text-[var(--color-text)]">Office</p><p className="text-[13px] text-[var(--color-text-muted)] mt-0.5">Service office details have not been published.</p></div>
                 </div>
                 <div className="flex gap-3">
                   <div className="h-10 w-10 rounded-[10px] bg-[var(--color-surface-alt)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-action)] shrink-0"><Mail className="h-4 w-4" /></div>
