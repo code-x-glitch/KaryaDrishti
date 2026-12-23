@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import * as Icons from 'lucide-react';
+import { AlertCircle, AlertTriangle, Ban, CheckCircle2, Circle, Clock, Info, LoaderCircle, MinusCircle, OctagonAlert, RotateCcw, ShieldCheck, ThumbsUp, XCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { statusMeta } from '@/lib/status';
 import type { StatusTone } from '@/types';
 
+const statusIcons = { CheckCircle2, Info, Clock, LoaderCircle, ShieldCheck, RotateCcw, XCircle, Ban, AlertTriangle, ThumbsUp, MinusCircle, AlertCircle, OctagonAlert, Circle };
+
 export function StatusBadge({ tone, label, showIcon = true, className }: { tone: StatusTone; label?: string; showIcon?: boolean; className?: string }) {
   const meta = statusMeta[tone];
-  const Icon = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[meta.icon] || Icons.Circle;
+  const Icon = statusIcons[meta.icon as keyof typeof statusIcons] ?? Circle;
   return (
     <span
       className={cn('inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium leading-tight', className)}

@@ -34,19 +34,19 @@ function renderRoute(path: string) {
 describe('development dashboard preview guard', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('previews a dashboard when the explicit dev flag is on', () => {
+  it('previews a dashboard when the explicit dev flag is on', async () => {
     vi.stubEnv('VITE_DEV_BYPASS_AUTH', 'true');
     expect(isDevAuthBypass()).toBe(true);
     renderRoute('/citizen/dashboard');
     // Unique to the citizen dashboard; the login page also shows a "Welcome back" heading.
-    expect(screen.getByText('Citizen dashboard')).toBeInTheDocument();
+    expect(await screen.findByText('Citizen dashboard')).toBeInTheDocument();
   });
 
-  it('redirects to login when the dev flag is off', () => {
+  it('redirects to login when the dev flag is off', async () => {
     vi.stubEnv('VITE_DEV_BYPASS_AUTH', 'false');
     expect(isDevAuthBypass()).toBe(false);
     renderRoute('/citizen/dashboard');
-    expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
   });
 
   it('does not enable the bypass for an unset or partial flag', () => {

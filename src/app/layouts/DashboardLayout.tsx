@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import * as Icons from 'lucide-react';
-import { Bell, ChevronLeft, ChevronRight, Menu, X, LogOut, Sparkles } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, Menu, X, LogOut, Sparkles, LayoutDashboard, FileText, Map, History, MessageSquarePlus, User, Settings, ClipboardList, Building2, CalendarDays, UserCheck, Wrench, Users, BarChart3, Circle } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/shared/Brand';
@@ -13,6 +12,8 @@ import { isDevAuthBypass } from '@/lib/devAuth';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { cn } from '@/lib/cn';
 import type { NavItem } from '@/types';
+
+const navIcons = { LayoutDashboard, FileText, Map, History, MessageSquarePlus, Bell, User, Settings, ClipboardList, Building2, CalendarDays, UserCheck, Wrench, Users, BarChart3 };
 
 interface Props {
   navItems: NavItem[];
@@ -37,7 +38,7 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
   if (prevPath !== location.pathname) { setPrevPath(location.pathname); if (mobileOpen) setMobileOpen(false); }
 
   const NavIcon = ({ name }: { name: string }) => {
-    const Icon = (Icons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[name] || Icons.Circle;
+    const Icon = navIcons[name as keyof typeof navIcons] ?? Circle;
     return <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />;
   };
 
@@ -213,7 +214,7 @@ export function DashboardLayout({ navItems, roleLabel, roleColor = 'var(--color-
           <div className="mx-auto max-w-[var(--content-max)]">
             <AnimatePresence mode="wait" initial={false}>
               <PageTransition routeKey={location.pathname}>
-                <Outlet />
+                <Suspense fallback={null}><Outlet /></Suspense>
               </PageTransition>
             </AnimatePresence>
           </div>

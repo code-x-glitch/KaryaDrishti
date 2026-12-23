@@ -1,4 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ShieldCheck, MapPinned, ClipboardList, ArrowLeft } from 'lucide-react';
@@ -116,7 +117,7 @@ export function AuthLayout() {
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Outlet />
+                  <Suspense fallback={null}><Outlet /></Suspense>
                 </motion.div>
               </AnimatePresence>
             </div>
