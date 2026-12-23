@@ -2,13 +2,14 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import {
-  ArrowRight, MapPin, ClipboardCheck, ShieldCheck, Clock,
-  Building2, AlertTriangle, CheckCircle2, Users, ChevronDown, CalendarDays,
-  MessageSquarePlus, Phone, Mail, CircleDot, Search, Sparkles,
+  ArrowRight, MapPin, ClipboardCheck, ShieldCheck,
+  Building2, CheckCircle2, Users, ChevronDown, CalendarDays,
+  MessageSquarePlus, Phone, Mail, Search, Sparkles,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, StatusBadge } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import InteractiveMap from '@/components/shared/InteractiveMap';
 import { easeOut, motionDur } from '@/lib/motion';
 
 const EASE = easeOut;
@@ -49,19 +50,6 @@ export function HomePage() {
   };
   const onHeroLeave = () => setPointer({ x: 0, y: 0 });
 
-  const stats = [
-    { label: 'Reports tracked', value: '—', note: 'Live data in a later phase', icon: <ClipboardCheck className="h-5 w-5" />, tone: 'teal' as const },
-    { label: 'Issues resolved', value: '—', note: 'Live data in a later phase', icon: <CheckCircle2 className="h-5 w-5" />, tone: 'navy' as const },
-    { label: 'Assets monitored', value: '—', note: 'Live data in a later phase', icon: <Building2 className="h-5 w-5" />, tone: 'amber' as const },
-    { label: 'Avg. response', value: '—', note: 'Live data in a later phase', icon: <Clock className="h-5 w-5" />, tone: 'aqua' as const },
-  ];
-
-  const toneStyles = {
-    teal: 'bg-[rgba(8,126,139,0.1)] text-[var(--color-teal)]',
-    navy: 'bg-[rgba(18,59,93,0.08)] text-[var(--color-navy)] dark:bg-[rgba(66,183,165,0.12)] dark:text-[var(--color-aqua)]',
-    amber: 'bg-[rgba(230,162,60,0.12)] text-[#B7791F] dark:text-[#E6A23C]',
-    aqua: 'bg-[rgba(66,183,165,0.12)] text-[#2E9B8A] dark:text-[#42B7A5]',
-  };
 
   return (
     <div className="overflow-x-clip">
@@ -222,56 +210,19 @@ export function HomePage() {
               </motion.div>
 
               <p className="mt-3 text-[11px] text-[var(--color-text-muted)] px-1">
-                Placeholder illustration. Final custom 3D city infrastructure artwork will be supplied by the project owner.
+                Illustrative overview of the public infrastructure services managed through KaryaDrishti.
               </p>
             </motion.div>
           </div>
         </motion.div>
       </section>
 
-      {/* Live Overview */}
-      <section className="container-wide section-block">
-        <Reveal>
-          <div className="flex items-end justify-between gap-6 flex-wrap section-heading">
-            <div>
-              <p className="section-kicker">Public snapshot</p>
-              <h2 className="section-title">{t('home.overviewTitle')}</h2>
-              <p className="section-lead">{t('home.overviewBody')}</p>
-            </div>
-            <span className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--color-text-muted)] bg-[var(--color-surface)] border border-[var(--color-border)] px-3.5 py-2 rounded-full shadow-[var(--shadow-xs)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber)]" />
-              {t('common.demoData')}
-            </span>
-          </div>
-        </Reveal>
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.06}>
-              <Card padding="none" className="h-full group hover:shadow-[var(--shadow-md)] transition-all duration-300 hover:-translate-y-[2px] overflow-hidden">
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className={cn('h-11 w-11 rounded-[12px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105', toneStyles[s.tone])}>
-                      {s.icon}
-                    </div>
-                    <span className="text-[11px] font-medium text-[var(--color-text-muted)] bg-[var(--color-surface-alt)] px-2 py-1 rounded-md border border-[var(--color-border)]">Live later</span>
-                  </div>
-                  <p className="mt-6 text-[34px] font-bold tracking-[-0.02em] text-[var(--color-text)] leading-none">{s.value}</p>
-                  <p className="mt-2 text-[14px] font-medium text-[var(--color-text)]">{s.label}</p>
-                  <p className="mt-1.5 text-[12px] text-[var(--color-text-muted)] leading-relaxed">{s.note}</p>
-                </div>
-                <div className="h-1 w-full bg-[linear-gradient(90deg,var(--color-teal),var(--color-aqua))] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </Card>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
       {/* Map + Recent Reports */}
       <section className="bg-[var(--color-surface-alt)] border-y border-[var(--color-border)] overflow-hidden">
         <div className="container-wide section-block">
           <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-            <Reveal>
-              <Card padding="none" className="h-full overflow-hidden">
+            <Reveal className="min-w-0">
+               <Card padding="none" className="h-full min-w-0 overflow-hidden">
                 <div className="p-6 sm:p-7 border-b border-[var(--color-border)] flex items-start justify-between gap-4 flex-wrap">
                   <div>
                     <p className="section-kicker mb-3">Community view</p>
@@ -282,53 +233,12 @@ export function HomePage() {
                     Open map <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-                <div className="relative bg-[linear-gradient(180deg,#D9EBF2_0%,#D7E8D8_100%)] dark:bg-[linear-gradient(180deg,#1D3444_0%,#1B332D_100%)] aspect-[16/10] min-h-[280px]">
-                  <svg className="absolute inset-0 w-full h-full" viewBox="0 0 800 500" aria-hidden="true">
-                    <defs>
-                      <pattern id="mapgrid" width="80" height="80" patternUnits="userSpaceOnUse">
-                        <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(18,59,93,0.07)" strokeWidth="1"/>
-                      </pattern>
-                    </defs>
-                    <rect width="800" height="500" fill="url(#mapgrid)" />
-                    <path d="M0 340 C 120 320 200 360 340 330 S 560 280 800 310" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="18" />
-                    <path d="M280 0 L320 180 L420 260 L520 500" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="14" />
-                    <path d="M0 180 L200 190 L360 160 L800 200" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="10" />
-                    <path d="M560 0 L540 160 L600 260 L580 500" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="10" />
-                    <ellipse cx="170" cy="250" rx="90" ry="55" fill="rgba(66,183,165,0.14)" />
-                    <ellipse cx="620" cy="360" rx="110" ry="65" fill="rgba(66,183,165,0.12)" />
-                    <ellipse cx="640" cy="120" rx="70" ry="45" fill="rgba(8,126,139,0.08)" />
-                  </svg>
-                  {/* Pins */}
-                  {[
-                    { x: '24%', y: '32%', color: '#D97706', label: 'In progress' },
-                    { x: '58%', y: '52%', color: '#16845B', label: 'Resolved' },
-                    { x: '72%', y: '28%', color: '#2878C7', label: 'Under review' },
-                    { x: '38%', y: '64%', color: '#C44545', label: 'Needs attention' },
-                    { x: '48%', y: '36%', color: '#7256C1', label: 'Awaiting' },
-                  ].map((p) => (
-                    <div key={p.label} className="absolute" style={{ left: p.x, top: p.y }}>
-                      <span className="absolute inline-flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 animate-ping" style={{ background: p.color, animationDuration: '2.8s' }} />
-                      <span className="absolute inline-flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: p.color, opacity: 0.14 }} />
-                      <span className="relative block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm" style={{ background: p.color }} />
-                    </div>
-                  ))}
-                  <div className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2">
-                    {[
-                      { c: '#D97706', l: 'In progress' },
-                      { c: '#16845B', l: 'Resolved' },
-                      { c: '#2878C7', l: 'Under review' },
-                    ].map((k) => (
-                      <span key={k.l} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-surface)]/90 border border-[var(--color-border)] text-[11px] text-[var(--color-text-muted)] backdrop-blur-sm">
-                        <span className="h-2 w-2 rounded-full" style={{ background: k.c }} />{k.l}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                <InteractiveMap className="h-[280px] sm:h-[340px] lg:h-[380px]" />
               </Card>
             </Reveal>
 
-            <Reveal delay={0.08}>
-              <Card padding="none" className="h-full overflow-hidden">
+            <Reveal delay={0.08} className="min-w-0">
+              <Card padding="none" className="h-full min-w-0 overflow-hidden">
                 <div className="p-6 sm:p-7 border-b border-[var(--color-border)] flex items-start justify-between gap-4 flex-wrap">
                   <div>
                     <p className="section-kicker mb-3">Recent activity</p>
@@ -339,38 +249,10 @@ export function HomePage() {
                     Search reports <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-                <div className="p-4 sm:p-5 space-y-3">
-                  {[
-                    { title: 'Streetlight not working', area: 'Ward 12, Main Road', status: 'progress' as const, time: 'Sample', icon: <AlertTriangle className="h-4 w-4" /> },
-                    { title: 'Pothole near school crossing', area: 'Ward 4, School Street', status: 'info' as const, time: 'Sample', icon: <CircleDot className="h-4 w-4" /> },
-                    { title: 'Park bench damaged', area: 'Ward 7, Central Park', status: 'success' as const, time: 'Sample', icon: <CheckCircle2 className="h-4 w-4" /> },
-                    { title: 'Drainage blockage reported', area: 'Ward 2, Market Area', status: 'awaiting' as const, time: 'Sample', icon: <Clock className="h-4 w-4" /> },
-                  ].map((r, i) => (
-                    <motion.div
-                      key={r.title}
-                      initial={reduce ? false : { opacity: 0, x: 10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.35, delay: i * 0.05, ease: EASE }}
-                      className="group flex items-center gap-4 p-4 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-bg)] hover:border-[color-mix(in_srgb,var(--color-action)_25%,var(--color-border))] transition-all duration-200"
-                    >
-                      <div className="h-10 w-10 rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-                        {r.icon}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[14px] font-medium text-[var(--color-text)] truncate" title={r.title}>{r.title}</p>
-                        <p className="text-[12px] text-[var(--color-text-muted)] truncate mt-0.5" title={r.area}>{r.area}</p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <StatusBadge tone={r.status} />
-                        <p className="text-[11px] text-[var(--color-text-muted)] mt-1.5">{r.time}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                  <p className="text-[12px] text-[var(--color-text-muted)] pt-2 flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-[var(--color-text-muted)]" />
-                    {t('common.demoData')}
-                  </p>
+                <div className="p-4 sm:p-5">
+                  <div className="rounded-xl border border-[var(--color-border)]">
+                    <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">There are no public reports available to display.</p>
+                  </div>
                 </div>
               </Card>
             </Reveal>
@@ -421,7 +303,7 @@ export function HomePage() {
 
       {/* About / FAQ */}
       <section className="bg-[var(--color-surface-alt)] border-y border-[var(--color-border)] overflow-hidden">
-        <div className="container-wide section-block grid lg:grid-cols-2 gap-10 xl:gap-16 items-start">
+        <div className="container-wide section-block !py-12 sm:!py-16 grid lg:grid-cols-2 gap-10 xl:gap-16 items-start">
           <Reveal>
             <p className="section-kicker">About</p>
             <h2 className="section-title mb-5">{t('home.aboutTitle')}</h2>
@@ -447,7 +329,7 @@ export function HomePage() {
             <h3 className="text-[24px] sm:text-[28px] font-semibold text-[var(--color-text)] tracking-[-0.01em] mb-5">Common questions</h3>
             <div className="space-y-3">
               {[
-                { q: 'Who can report an issue?', a: 'Citizens can report public infrastructure problems. The reporting workflow will be enabled in a later phase; Phase 1 provides the visual entry point.' },
+                { q: 'Who can report an issue?', a: 'Citizens submit an issue with its category, location and description. Administrators review the report, assign maintenance work when needed, and publish status updates as the issue progresses.' },
                 { q: 'How is progress tracked?', a: 'Each report moves through clear statuses so citizens, staff, and administrators share the same view of progress and resolution.' },
                 { q: 'Is this an official government system?', a: 'KaryaDrishti is an academic project foundation designed for civic infrastructure management use cases. Official deployment details are configured by the deploying authority.' },
                 { q: 'What kinds of issues can be managed?', a: 'Roads, streetlights, drainage, public facilities, parks, and other civic assets can be represented through the platform’s report and asset workflows.' },
@@ -526,7 +408,7 @@ export function HomePage() {
               <div className="mt-6 space-y-4 flex-1">
                 <div className="flex gap-3">
                   <div className="h-10 w-10 rounded-[10px] bg-[var(--color-surface-alt)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-action)] shrink-0"><MapPin className="h-4 w-4" /></div>
-                  <div><p className="text-[13px] font-medium text-[var(--color-text)]">Office</p><p className="text-[13px] text-[var(--color-text-muted)] mt-0.5">Configured by deploying authority (placeholder)</p></div>
+                  <div><p className="text-[13px] font-medium text-[var(--color-text)]">Office</p><p className="text-[13px] text-[var(--color-text-muted)] mt-0.5">Service office details have not been published.</p></div>
                 </div>
                 <div className="flex gap-3">
                   <div className="h-10 w-10 rounded-[10px] bg-[var(--color-surface-alt)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-action)] shrink-0"><Mail className="h-4 w-4" /></div>

@@ -1,4 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ShieldCheck, MapPinned, ClipboardList, ArrowLeft } from 'lucide-react';
@@ -12,7 +13,7 @@ export function AuthLayout() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] flex flex-col relative overflow-x-hidden">
+    <div className="min-h-dvh bg-[var(--color-bg)] text-[var(--color-text)] flex flex-col relative overflow-x-clip">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute inset-0 bg-grid-pattern opacity-60" />
         <div className="absolute -top-24 right-[-6%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(66,183,165,0.16),transparent_70%)]" />
@@ -38,8 +39,8 @@ export function AuthLayout() {
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-10">
-        <div className="w-full max-w-[1160px] grid lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+      <main className="relative z-10 flex-1 flex items-start lg:items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
+        <div className="w-full max-w-[1160px] grid lg:grid-cols-2 gap-6 lg:gap-8 items-start lg:items-stretch">
           {/* Brand panel */}
           <motion.div
             initial={reduce ? false : { opacity: 0, x: -18 }}
@@ -116,7 +117,7 @@ export function AuthLayout() {
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Outlet />
+                  <Suspense fallback={null}><Outlet /></Suspense>
                 </motion.div>
               </AnimatePresence>
             </div>

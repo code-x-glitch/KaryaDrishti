@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
+import { Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { PublicNav } from '@/components/navigation/PublicNav';
 import { Footer } from '@/components/navigation/Footer';
@@ -12,7 +13,7 @@ export function PublicLayout() {
       <main id="main-content" className="flex-1">
         <AnimatePresence mode="wait" initial={false}>
           <PageTransition routeKey={location.pathname}>
-            <Outlet />
+            <Suspense fallback={null}><Outlet /></Suspense>
           </PageTransition>
         </AnimatePresence>
       </main>

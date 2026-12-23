@@ -25,18 +25,18 @@ function renderApp(initialEntry = '/') {
 }
 
 describe('KaryaDrishti foundation', () => {
-  it('renders home hero', () => {
+  it('renders home hero', async () => {
     renderApp('/');
-    expect(screen.getByRole('heading', { level: 1, name: /a clearer vision for/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /a clearer vision for/i })).toBeInTheDocument();
   });
 
-  it('renders login page', () => {
+  it('renders login page', async () => {
     renderApp('/login');
-    expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
   });
 
-  it('renders 404', () => {
+  it('renders 404', async () => {
     renderApp('/nope');
-    expect(screen.getByRole('heading', { name: /page not found/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /page not found/i })).toBeInTheDocument();
   });
 });

@@ -28,7 +28,7 @@ export function Footer() {
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
       <div className="container-wide py-14 sm:py-16 lg:py-20">
-        <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-12 xl:gap-x-12">
+        <div className="grid items-start gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-12 xl:gap-x-10">
           {/* Brand and project description */}
           <div className="md:col-span-2 xl:col-span-4">
             <div className="mb-5 flex items-center gap-3">
@@ -56,7 +56,7 @@ export function Footer() {
 
           {/* Platform links */}
           <div className="xl:col-span-2">
-            <h3 className="mb-7 border-b border-[var(--color-border)] pb-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text)]">
+            <h3 className="mb-6 border-b border-[var(--color-border)] pb-4 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text)]">
               Platform
             </h3>
             <ul className="space-y-3.5 text-[14px] text-[var(--color-text-muted)]">
@@ -75,7 +75,7 @@ export function Footer() {
 
           {/* Resource links */}
           <div className="xl:col-span-2">
-            <h3 className="mb-7 border-b border-[var(--color-border)] pb-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text)]">
+            <h3 className="mb-6 border-b border-[var(--color-border)] pb-4 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text)]">
               Resources
             </h3>
             <ul className="space-y-3.5 text-[14px] text-[var(--color-text-muted)]">
@@ -94,7 +94,7 @@ export function Footer() {
 
           {/* Contact information */}
           <div className="xl:col-span-4">
-            <h3 className="mb-7 border-b border-[var(--color-border)] pb-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text)]">
+            <h3 className="mb-6 border-b border-[var(--color-border)] pb-4 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text)]">
               {t('home.contactTitle')}
             </h3>
 

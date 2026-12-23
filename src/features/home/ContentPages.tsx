@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { PlaceholderPage } from '@/app/layouts/PlaceholderPage';
-import { Card, CardHeader, StatusBadge, Button } from '@/components/ui';
-import { MapPin, CalendarDays, Search, Info, Shield, FileText, Mail, Phone, ArrowRight, Clock, Users, Building2, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Card, CardHeader, Button } from '@/components/ui';
+import { MapPin, CalendarDays, Search, Info, Shield, FileText, Mail, Phone, ArrowRight, Users, Building2, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import InteractiveMap from '@/components/shared/InteractiveMap';
 
 export function AboutPage() {
   return (
@@ -55,39 +57,23 @@ export function HowItWorksPage() {
 }
 
 export function SearchReportsPage() {
+  const [query, setQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmittedQuery(query.trim());
+  };
   return (
     <div className="container-wide section-block">
-      <PlaceholderPage title="Search Reports" description="Search and filter public infrastructure reports. Search and live data will be connected in a later phase.">
+      <PlaceholderPage title="Search Reports" description="Search publicly available infrastructure reports by reference, location or keyword.">
         <Card padding="lg">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-            <div className="relative flex-1 max-w-[520px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)]" />
-              <input readOnly placeholder="Search by report ID, area, or keyword (placeholder)" className="w-full h-11 pl-10 pr-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-            </div>
-            <span className="text-[12px] text-[var(--color-text-muted)] px-2.5 py-1.5 rounded-md bg-[var(--color-surface-alt)] border border-[var(--color-border)] w-fit">Demo layout</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-[14px] min-w-[640px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border)] text-left text-[12px] uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
-                  <th className="py-3 pr-4 font-semibold">Report</th><th className="py-3 pr-4 font-semibold">Location</th><th className="py-3 pr-4 font-semibold">Status</th><th className="py-3 font-semibold">Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { id: 'KD-001', title: 'Streetlight not working', loc: 'Ward 12', status: 'progress' as const, date: 'Sample' },
-                  { id: 'KD-002', title: 'Pothole near school', loc: 'Ward 4', status: 'info' as const, date: 'Sample' },
-                  { id: 'KD-003', title: 'Park bench damaged', loc: 'Ward 7', status: 'success' as const, date: 'Sample' },
-                ].map((r) => (
-                  <tr key={r.id} className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-surface-alt)]/50 transition-colors">
-                    <td className="py-4 pr-4"><span className="font-medium text-[var(--color-text)]">{r.title}</span><span className="block text-[12px] text-[var(--color-text-muted)] mt-0.5">{r.id} · demonstration</span></td>
-                    <td className="py-4 pr-4 text-[var(--color-text-muted)]">{r.loc}</td>
-                    <td className="py-4 pr-4"><StatusBadge tone={r.status} /></td>
-                    <td className="py-4 text-[var(--color-text-muted)]">{r.date}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <form onSubmit={handleSearch} className="mb-6 flex flex-col gap-3 sm:flex-row">
+            <div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by report ID, area or keyword" className="h-11 w-full rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] pl-10 pr-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]" /></div>
+            <Button type="submit" className="sm:w-auto">Search reports</Button>
+          </form>
+          <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center">
+            <p className="font-medium text-[var(--color-text)]">No public reports available</p>
+            <p className="mt-2 text-sm text-[var(--color-text-muted)]">{submittedQuery ? `No report matches “${submittedQuery}”.` : 'Public reports will appear here when they are available.'}</p>
           </div>
         </Card>
       </PlaceholderPage>
@@ -96,23 +82,19 @@ export function SearchReportsPage() {
 }
 
 export function TrackReportPage() {
+  const [reportId, setReportId] = useState('');
+  const [searched, setSearched] = useState(false);
+  const handleTrack = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSearched(true);
+  };
   return (
     <div className="container-wide section-block">
-      <PlaceholderPage title="Track Report" description="Track the status of a reported issue. Tracking lookup will be connected in a later phase.">
+      <PlaceholderPage title="Track Report" description="Enter a report reference to check its latest recorded status.">
         <Card padding="lg" className="max-w-[680px]">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="h-11 w-11 rounded-[12px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center"><Search className="h-5 w-5" /></div>
-            <div>
-              <p className="text-[15px] font-semibold text-[var(--color-text)]">Find your report</p>
-              <p className="text-[13px] text-[var(--color-text-muted)]">Enter a report ID to see its status.</p>
-            </div>
-          </div>
-          <label className="block text-[13px] font-medium text-[var(--color-text)] mb-1.5">Report ID</label>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input readOnly placeholder="e.g. KD-001 (placeholder)" className="flex-1 h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-            <Button type="button" className="sm:w-auto">Track report</Button>
-          </div>
-          <p className="mt-3 text-[12px] text-[var(--color-text-muted)]">Lookup is a visual placeholder in Phase 1.</p>
+          <div className="mb-5 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--color-action-soft)] text-[var(--color-action)]"><Search className="h-5 w-5" /></div><div><p className="text-[15px] font-semibold text-[var(--color-text)]">Find your report</p><p className="text-[13px] text-[var(--color-text-muted)]">Enter the report reference you received after submission.</p></div></div>
+          <form onSubmit={handleTrack} className="flex flex-col gap-3 sm:flex-row"><input required value={reportId} onChange={(event) => { setReportId(event.target.value); setSearched(false); }} placeholder="Enter report reference" className="h-11 min-w-0 flex-1 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]" /><Button type="submit" className="sm:w-auto">Track report</Button></form>
+          {searched && <div role="status" className="mt-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4"><p className="text-sm font-medium text-[var(--color-text)]">Report not found</p><p className="mt-1 text-sm text-[var(--color-text-muted)]">No report with reference “{reportId.trim()}” is available.</p></div>}
         </Card>
       </PlaceholderPage>
     </div>
@@ -122,21 +104,12 @@ export function TrackReportPage() {
 export function CommunityMapPage() {
   return (
     <div className="container-wide section-block">
-      <PlaceholderPage title="Community Map" description="Public map view of infrastructure issues and assets. Interactive data will be connected in a later phase.">
+      <PlaceholderPage
+        title="Community Map"
+        description="Explore nearby locations and select a location on the interactive map."
+      >
         <Card padding="none" className="overflow-hidden">
-          <div className="min-h-[320px] sm:min-h-[420px] bg-[linear-gradient(180deg,#D9EBF2_0%,#D7E8D8_100%)] dark:bg-[linear-gradient(180deg,#1D3444_0%,#1B332D_100%)] flex items-center justify-center relative">
-            <div className="absolute inset-0 opacity-40" style={{ backgroundImage: 'linear-gradient(to right, rgba(18,59,93,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(18,59,93,0.07) 1px, transparent 1px)', backgroundSize: '56px 56px' }} />
-            <div className="text-center px-6 relative">
-              <div className="h-16 w-16 rounded-[20px] bg-[var(--color-surface)]/80 border border-[var(--color-border)] shadow-[var(--shadow-sm)] flex items-center justify-center mx-auto mb-4">
-                <MapPin className="h-8 w-8 text-[var(--color-action)]" />
-              </div>
-              <p className="text-[18px] font-semibold text-[var(--color-text)]">Community infrastructure map</p>
-              <p className="text-[14px] text-[var(--color-text-muted)] mt-2 max-w-[360px] leading-relaxed">Leaflet map integration prepared; data connected in a later phase.</p>
-            </div>
-            <span className="absolute top-[25%] left-[20%] h-3.5 w-3.5 rounded-full bg-[#D97706] ring-4 ring-[#D97706]/15" />
-            <span className="absolute top-[55%] left-[55%] h-3.5 w-3.5 rounded-full bg-[#16845B] ring-4 ring-[#16845B]/15" />
-            <span className="absolute top-[35%] left-[70%] h-3.5 w-3.5 rounded-full bg-[#2878C7] ring-4 ring-[#2878C7]/15" />
-          </div>
+          <InteractiveMap className="h-[420px] sm:h-[500px] w-full" />
         </Card>
       </PlaceholderPage>
     </div>
@@ -146,55 +119,38 @@ export function CommunityMapPage() {
 export function MaintenanceCalendarPage() {
   return (
     <div className="container-wide section-block">
-      <PlaceholderPage title="Public Maintenance Calendar" description="Planned public maintenance schedules. Calendar data will be connected in a later phase.">
-        <Card padding="lg">
-          <CardHeader icon={<CalendarDays className="h-5 w-5" />} title="Schedule preview" subtitle="Demonstration layout only." />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {['Road resurfacing - Ward 4', 'Streetlight inspection - Ward 12', 'Park maintenance - Central Park'].map((item) => (
-              <div key={item} className="p-5 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-bg)] hover:shadow-[var(--shadow-sm)] transition-shadow">
-                <div className="flex items-center gap-2 text-[12px] text-[var(--color-action)] font-medium mb-3"><Clock className="h-3.5 w-3.5" /> Planned schedule</div>
-                <p className="text-[15px] font-medium text-[var(--color-text)]">{item}</p>
-                <p className="text-[12px] text-[var(--color-text-muted)] mt-2">Scheduled date: to be connected</p>
-              </div>
-            ))}
-          </div>
-        </Card>
+      <PlaceholderPage title="Public Maintenance Calendar" description="View scheduled public infrastructure maintenance activities and service interruptions.">
+        <Card padding="lg"><CardHeader icon={<CalendarDays className="h-5 w-5" />} title="Upcoming maintenance" subtitle="Published maintenance schedules available to the public." /><div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">There are no public maintenance activities scheduled.</div></Card>
       </PlaceholderPage>
     </div>
   );
 }
 
 export function ContactPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [prepared, setPrepared] = useState(false);
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPrepared(true);
+  };
   return (
     <div className="container-wide section-block">
-      <PlaceholderPage title="Contact Us" description="Official contact details will be configured by the deploying authority.">
-        <div className="grid md:grid-cols-2 gap-6">
+      <PlaceholderPage title="Contact Us" description="Use this form to prepare a message for the KaryaDrishti service team.">
+        <div className="grid gap-6 md:grid-cols-2">
           <Card padding="lg">
-            <h2 className="text-[20px] font-semibold text-[var(--color-text)] mb-5 tracking-[-0.01em]">Contact information</h2>
+            <h2 className="mb-5 text-[20px] font-semibold tracking-[-0.01em] text-[var(--color-text)]">Contact information</h2>
             <div className="space-y-5">
-              <div className="flex gap-3">
-                <div className="h-10 w-10 rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center shrink-0"><MapPin className="h-4 w-4" /></div>
-                <div><p className="text-[13px] font-medium text-[var(--color-text)]">Address</p><p className="text-[14px] text-[var(--color-text-muted)] mt-0.5">Configured by deploying authority (placeholder)</p></div>
-              </div>
-              <div className="flex gap-3">
-                <div className="h-10 w-10 rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center shrink-0"><Mail className="h-4 w-4" /></div>
-                <div><p className="text-[13px] font-medium text-[var(--color-text)]">Email</p><p className="text-[14px] text-[var(--color-text-muted)] mt-0.5">Official email to be provided by the project owner</p></div>
-              </div>
-              <div className="flex gap-3">
-                <div className="h-10 w-10 rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)] flex items-center justify-center shrink-0"><Phone className="h-4 w-4" /></div>
-                <div><p className="text-[13px] font-medium text-[var(--color-text)]">Phone</p><p className="text-[14px] text-[var(--color-text-muted)] mt-0.5">Official phone to be provided by the deploying authority</p></div>
-              </div>
+              <div className="flex gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)]"><MapPin className="h-4 w-4" /></div><div><p className="text-[13px] font-medium text-[var(--color-text)]">Office address</p><p className="mt-0.5 text-sm text-[var(--color-text-muted)]">Not published</p></div></div>
+              <div className="flex gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)]"><Mail className="h-4 w-4" /></div><div><p className="text-[13px] font-medium text-[var(--color-text)]">Email</p><p className="mt-0.5 text-sm text-[var(--color-text-muted)]">Not published</p></div></div>
+              <div className="flex gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-action-soft)] text-[var(--color-action)]"><Phone className="h-4 w-4" /></div><div><p className="text-[13px] font-medium text-[var(--color-text)]">Phone</p><p className="mt-0.5 text-sm text-[var(--color-text-muted)]">Not published</p></div></div>
             </div>
           </Card>
           <Card padding="lg">
-            <h2 className="text-[20px] font-semibold text-[var(--color-text)] mb-2 tracking-[-0.01em]">Send a message</h2>
-            <p className="text-[14px] text-[var(--color-text-muted)] leading-relaxed mb-6">Contact form submission will be connected in a later phase.</p>
-            <div className="space-y-4">
-              <input readOnly placeholder="Your name (placeholder)" className="w-full h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-              <input readOnly placeholder="Email address (placeholder)" className="w-full h-11 px-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px]" />
-              <textarea readOnly placeholder="Message (placeholder)" rows={4} className="w-full px-3.5 py-3 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px] resize-none" />
-              <Button type="button" disabled title="Contact form will be connected in a later phase">Send message <ArrowRight className="h-4 w-4" /></Button>
-            </div>
+            <h2 className="mb-2 text-[20px] font-semibold tracking-[-0.01em] text-[var(--color-text)]">Prepare a message</h2>
+            <p className="mb-6 text-sm leading-relaxed text-[var(--color-text-muted)]">Complete the form to validate your message. Message delivery is not enabled in this frontend-only phase.</p>
+            {prepared ? <div role="status" className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-alt)] p-4"><p className="font-semibold text-[var(--color-text)]">Message details validated</p><p className="mt-1 text-sm text-[var(--color-text-muted)]">Your message has not been sent. Delivery will be connected during backend integration.</p><Button className="mt-4" variant="outline" onClick={() => setPrepared(false)}>Edit message</Button></div> : <form onSubmit={handleSubmit} className="flex flex-col gap-4"><input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" className="h-11 w-full rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-text)]" /><input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="h-11 w-full rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-text)]" /><textarea required value={message} onChange={(event) => setMessage(event.target.value)} placeholder="How can we help?" rows={4} className="w-full resize-y rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-3 text-sm text-[var(--color-text)]" /><Button type="submit" rightIcon={<ArrowRight className="h-4 w-4" />}>Validate message</Button></form>}
           </Card>
         </div>
       </PlaceholderPage>
