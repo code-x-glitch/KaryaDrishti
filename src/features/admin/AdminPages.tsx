@@ -1,21 +1,16 @@
+import { AdminAnalyticsPage as LiveAdminAnalyticsPage } from './AdminLivePages';
+import { AdminReportsPage as LiveAdminReportsPage } from './AdminReportsPage';
 import { PlaceholderPage } from '@/app/layouts/PlaceholderPage';
 import { Card, CardHeader, StatusBadge } from '@/components/ui';
 import InteractiveMap from '@/components/shared/InteractiveMap';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useEffect, useState } from 'react';
 import { Button, Input } from '@/components/ui';
-import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
+import { supabase } from '@/lib/supabase';
 import { AdminMaintenanceCalendarPage } from './AdminMaintenanceCalendarPage';
 
 export function AdminReportsPage() {
-  return (
-    <PlaceholderPage title="Reports" description="Review, prioritize and manage infrastructure reports submitted by citizens.">
-      <Card padding="lg">
-        <CardHeader title="Infrastructure reports" subtitle="All reports available to the administration." />
-        <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">No reports have been submitted yet.</div>
-      </Card>
-    </PlaceholderPage>
-  );
+  return <LiveAdminReportsPage />;
 }
 
 export { AdminAssetsPage } from './AdminAssetsPage';
@@ -23,19 +18,154 @@ export { AdminMaintenancePage } from './AdminMaintenancePage';
 export function AdminCalendarPage() {
   return <AdminMaintenanceCalendarPage />;
 }
+type AdminUserProfile = {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  role: 'citizen' | 'staff' | 'admin';
+  account_status: 'active' | 'suspended';
+  created_at: string;
+};
+
 export function AdminUsersPage() {
+  const [users, setUsers] = useState<AdminUserProfile[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+  const [usersError, setUsersError] = useState('');
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUsers() {
+      if (!supabase) {
+        if (active) {
+          setUsersError('Supabase is not configured. Check your local environment variables.');
+          setLoadingUsers(false);
+        }
+        return;
+      }
+
+      setLoadingUsers(true);
+      setUsersError('');
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, phone, role, account_status, created_at')
+        .order('created_at', { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        setUsersError(`Unable to load users: ${error.message}`);
+        setUsers([]);
+      } else {
+        setUsers((data ?? []) as AdminUserProfile[]);
+      }
+      setLoadingUsers(false);
+    }
+
+    void loadUsers();
+    return () => { active = false; };
+  }, []);
+
+  const filteredUsers = users.filter((person) => {
+    const matchesSearch = `${person.full_name} ${person.phone ?? ''} ${person.id}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+    return matchesSearch && (roleFilter === 'all' || person.role === roleFilter);
+  });
+
+  const formatCreatedAt = (value: string) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? 'Not available'
+      : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  const roleTone = (role: AdminUserProfile['role']) =>
+    role === 'admin' ? 'info' : role === 'staff' ? 'success' : 'neutral';
+
   return (
     <PlaceholderPage title="Users" description="Review citizen, maintenance staff and administrator accounts.">
       <Card padding="lg">
-        <CardHeader title="Registered users" subtitle="Accounts available in the system." />
-        <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">No user records are available.</div>
+        <CardHeader
+          title="Registered users"
+          subtitle={`${users.length} account${users.length === 1 ? '' : 's'} available in the system.`}
+        />
+
+        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_190px]">
+          <Input
+            label="Search users"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by name, phone or profile ID"
+          />
+          <label className="block text-sm font-medium text-[var(--color-text)]">
+            Role
+            <select
+              value={roleFilter}
+              onChange={(event) => setRoleFilter(event.target.value)}
+              className="mt-2 h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
+            >
+              <option value="all">All roles</option>
+              <option value="citizen">Citizens</option>
+              <option value="staff">Maintenance staff</option>
+              <option value="admin">Administrators</option>
+            </select>
+          </label>
+        </div>
+
+        {loadingUsers ? (
+          <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">
+            Loading registered users...
+          </div>
+        ) : usersError ? (
+          <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-4 text-sm text-red-400">
+            {usersError}
+          </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">
+            {users.length === 0 ? 'No user profiles were returned by the database.' : 'No users match your search or role filter.'}
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]">
+                <tr>
+                  <th className="px-4 py-3 font-medium">User</th>
+                  <th className="px-4 py-3 font-medium">Phone</th>
+                  <th className="px-4 py-3 font-medium">Role</th>
+                  <th className="px-4 py-3 font-medium">Account status</th>
+                  <th className="px-4 py-3 font-medium">Registered</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map((person) => (
+                  <tr key={person.id} className="border-t border-[var(--color-border)]">
+                    <td className="px-4 py-4">
+                      <p className="font-medium text-[var(--color-text)]">{person.full_name}</p>
+                      <p className="mt-1 font-mono text-[11px] text-[var(--color-text-muted)]">{person.id}</p>
+                    </td>
+                    <td className="px-4 py-4 text-[var(--color-text-muted)]">{person.phone || 'Not provided'}</td>
+                    <td className="px-4 py-4">
+                      <StatusBadge tone={roleTone(person.role)} label={person.role === 'staff' ? 'Maintenance staff' : person.role} />
+                    </td>
+                    <td className="px-4 py-4">
+                      <StatusBadge tone={person.account_status === 'active' ? 'success' : 'rejected'} label={person.account_status} />
+                    </td>
+                    <td className="px-4 py-4 text-[var(--color-text-muted)]">{formatCreatedAt(person.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
     </PlaceholderPage>
   );
 }
 
 export function AdminAnalyticsPage() {
-  return <AnalyticsPage />;
+  return <LiveAdminAnalyticsPage />;
 }
 export function AdminMapPage() {
   return (

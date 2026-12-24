@@ -81,6 +81,7 @@ export function RegisterPage() {
         qualifications: values.qualifications || undefined,
         preferredCategories: values.preferredCategories || [],
         message: values.message || undefined,
+        password: values.password || '',
       });
       setDirectResult({ applicationId: result.applicationId, statusToken: result.statusToken, email: values.email.trim().toLowerCase() });
       notify({ type: 'success', title: 'Application submitted', message: 'Your maintenance staff application is pending administrator review.' });

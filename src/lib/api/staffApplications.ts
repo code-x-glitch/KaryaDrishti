@@ -12,6 +12,7 @@ export interface StaffApplicationInput {
   qualifications?: string;
   preferredCategories?: string[];
   message?: string;
+  password?: string;
 }
 
 export interface SubmitStaffApplicationResult {
@@ -46,14 +47,14 @@ async function fnFetch<T>(name: string, body: unknown, token?: string): Promise<
   return data as T;
 }
 
-export async function submitDirectStaffApplication(input: StaffApplicationInput): Promise<SubmitStaffApplicationResult> {
+export async function submitDirectStaffApplication(input: StaffApplicationInput & { password: string }): Promise<SubmitStaffApplicationResult> {
   return fnFetch<SubmitStaffApplicationResult>('submit-staff-application', {
     ...input,
     applicationSource: 'direct_registration',
   });
 }
 
-export async function submitCitizenConversionApplication(input: Omit<StaffApplicationInput, 'applicationSource' | 'email'> & { email?: string }): Promise<StaffApplicationResultSimple> {
+export async function submitCitizenConversionApplication(input: Omit<StaffApplicationInput, 'applicationSource' | 'email' | 'password'> & { email?: string }): Promise<StaffApplicationResultSimple> {
   const sb = requireSupabase();
   const { data: sessionData } = await sb.auth.getSession();
   const token = sessionData.session?.access_token;
@@ -99,15 +100,47 @@ export async function getMyStaffApplications(): Promise<StaffApplication[]> {
   return (data as StaffApplication[]) || [];
 }
 
+
 export async function listStaffApplicationsForAdmin(): Promise<StaffApplication[]> {
   const sb = requireSupabase();
+
+  const {
+    data: { session },
+    error: sessionError,
+  } = await sb.auth.getSession();
+
+  if (sessionError) {
+    throw new Error(`Session error: ${sessionError.message}`);
+  }
+
+  if (!session?.access_token) {
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+
+  const {
+    data: { user },
+    error: userError,
+  } = await sb.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error(
+      `Authentication failed: ${userError?.message || 'User not found.'}`
+    );
+  }
+
   const { data, error } = await sb
     .from('staff_applications')
     .select('*')
     .order('created_at', { ascending: false });
-  if (error) throw error;
+
+  if (error) {
+    console.error('[Staff Applications]', error);
+    throw error;
+  }
+
   return (data as StaffApplication[]) || [];
 }
+
 
 export async function getStaffApplicationEvents(applicationId: string): Promise<StaffApplicationEvent[]> {
   const sb = requireSupabase();

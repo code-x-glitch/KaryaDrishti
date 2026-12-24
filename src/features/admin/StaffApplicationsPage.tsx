@@ -35,9 +35,22 @@ export function AdminStaffApplicationsPage() {
     try {
       const data = await listStaffApplicationsForAdmin();
       setItems(data);
-    } catch (e) {
-      notify({ type: 'error', title: 'Could not load applications', message: e instanceof Error ? e.message : 'Please try again.' });
-    } finally {
+} catch (e: unknown) {
+  console.error('[Staff Applications] Database error:', e);
+
+  const message =
+    e instanceof Error
+      ? e.message
+      : typeof e === 'object' && e !== null && 'message' in e
+        ? String(e.message)
+        : JSON.stringify(e);
+
+  notify({
+    type: 'error',
+    title: 'Could not load applications',
+    message: message || 'Unknown database error. Check the browser console.',
+  });
+}finally {
       setLoading(false);
     }
   };

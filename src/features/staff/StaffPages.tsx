@@ -2,326 +2,65 @@ import { PlaceholderPage } from '@/app/layouts/PlaceholderPage';
 import { Card, CardHeader, StatusBadge } from '@/components/ui';
 import InteractiveMap from '@/components/shared/InteractiveMap';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { CalendarDays, MapPin, RefreshCw, Play, Upload, Check, User, Wrench } from 'lucide-react';
+import { getStaffSkills, loadStaffCalendar, loadStaffHistory, loadStaffNotifications, loadStaffOffers, loadStaffResponsibilities, loadStaffTasks, markAllStaffNotificationsRead, markStaffNotificationRead, respondToStaffOffer, startStaffTask, submitStaffTaskForVerification, updateStaffProfile, type StaffTask } from '@/lib/api/staff';
 
-export function StaffMapPage() {
-  return (
-    <PlaceholderPage
-      title="Community Map"
-      description="Explore locations and select a location on the interactive maintenance map."
-    >
-      <Card padding="none" className="overflow-hidden">
-        <InteractiveMap className="h-[420px] sm:h-[500px] w-full" />
-      </Card>
-    </PlaceholderPage>
-  );
+function useRemote<T>(loader: () => Promise<T>, deps: unknown[] = []) {
+  const [data,setData]=useState<T|null>(null); const [loading,setLoading]=useState(true); const [error,setError]=useState('');
+  const refresh=useCallback(async()=>{setLoading(true);setError('');try{setData(await loader());}catch(e){setError(e instanceof Error?e.message:'Unable to load data.');setData(null);}finally{setLoading(false);}}, deps);
+  useEffect(()=>{void refresh();},[refresh]);
+  return {data,loading,error,refresh};
+}
+const readable=(v:string)=>v.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase());
+function RefreshButton({loading,onClick}:{loading:boolean;onClick:()=>void}) { return <button type="button" onClick={onClick} disabled={loading} className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-action)]"><RefreshCw className={`h-4 w-4 ${loading?'animate-spin':''}`}/>Refresh</button>; }
+function State({loading,error,empty,children}:{loading:boolean;error:string;empty:boolean;children:ReactNode}) { if(loading)return <p className="py-8 text-center text-sm text-[var(--color-text-muted)]">Loading data from Supabase…</p>; if(error)return <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-600">{error}</p>; if(empty)return <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No records are available for your account.</p>; return <>{children}</>; }
+
+export function StaffMapPage() { return <PlaceholderPage title="Community Map" description="Explore the map. Assigned task locations are shown in your task details."><Card padding="none" className="overflow-hidden"><InteractiveMap className="h-[420px] sm:h-[500px] w-full" /></Card></PlaceholderPage>; }
+
+function OfferList({onDone}:{onDone:()=>void}) {
+  const remote=useRemote(loadStaffOffers); const [busy,setBusy]=useState(''); const [message,setMessage]=useState('');
+  const respond=async(id:string,decision:'accepted'|'declined')=>{setBusy(id);setMessage('');try{await respondToStaffOffer(id,decision);setMessage(decision==='accepted'?'Offer accepted. The task is now in your assignments.':'Offer declined.');await remote.refresh();onDone();}catch(e){setMessage(e instanceof Error?e.message:'Unable to respond to offer.');}finally{setBusy('');}};
+  return <Card padding="lg"><div className="flex flex-wrap items-center justify-between gap-3"><CardHeader title="Task offers" subtitle="Offers sent to your account. Expired or withdrawn offers are not shown."/><RefreshButton loading={remote.loading} onClick={()=>void remote.refresh()}/></div>{message&&<p className="mb-3 text-sm text-[var(--color-text-muted)]">{message}</p>}<State loading={remote.loading} error={remote.error} empty={!remote.data?.length}>{remote.data?.map((offer:any)=>{const round=offer.assignment_rounds;const task=round?.maintenance_tasks;return <article key={offer.id} className="mb-3 rounded-xl border border-[var(--color-border)] p-4"><div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-semibold text-[var(--color-text)]">Task #{task?.task_number} · {task?.title}</h3><p className="mt-1 text-sm text-[var(--color-text-muted)]">{task?.description||'No additional description provided.'}</p><p className="mt-2 text-xs text-[var(--color-text-muted)]">{task?.priority} priority · Offer deadline: {round?.offer_deadline?new Date(round.offer_deadline).toLocaleString('en-IN'):'Not specified'}</p>{task?.reports?.location_label&&<p className="mt-1 text-xs text-[var(--color-text-muted)]"><MapPin className="mr-1 inline h-3 w-3"/>{task.reports.location_label}</p>}</div><StatusBadge tone="awaiting" label="Offer pending"/></div><div className="mt-4 flex gap-2"><button disabled={!!busy} onClick={()=>void respond(offer.id,'accepted')} className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy===offer.id?'Saving…':'Accept offer'}</button><button disabled={!!busy} onClick={()=>void respond(offer.id,'declined')} className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)] disabled:opacity-50">Decline</button></div></article>;})}</State></Card>;
+}
+
+function TaskCard({task,onRefresh}:{task:StaffTask;onRefresh:()=>void}) {
+  const [expanded,setExpanded]=useState(false); const [summary,setSummary]=useState(''); const [files,setFiles]=useState<File[]>([]); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
+  const canStart=['assigned','rework_required'].includes(task.status); const canSubmit=['assigned','in_progress','rework_required'].includes(task.status);
+  const start=async()=>{setBusy(true);setMessage('');try{await startStaffTask(task.id);setMessage('Work started.');onRefresh();}catch(e){setMessage(e instanceof Error?e.message:'Unable to start task.');}finally{setBusy(false);}};
+  const submit=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setMessage('');try{await submitStaffTaskForVerification(task.id,summary,files);setMessage('Work submitted for administrator verification.');setSummary('');setFiles([]);setExpanded(false);onRefresh();}catch(err){setMessage(err instanceof Error?err.message:'Unable to submit work.');}finally{setBusy(false);}};
+  return <article className="rounded-xl border border-[var(--color-border)] p-4"><button type="button" onClick={()=>setExpanded(v=>!v)} className="w-full text-left"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-[var(--color-text)]">Task #{task.task_number} · {task.title}</h3><p className="mt-1 text-xs text-[var(--color-text-muted)]">Assigned {new Date(task.assigned_at).toLocaleString('en-IN')}</p></div><StatusBadge tone={task.status==='completed'?'success':task.status==='rework_required'?'rework':task.status==='awaiting_verification'?'verification':'info'} label={readable(task.status)}/></div><p className="mt-2 text-sm text-[var(--color-text-muted)]">{task.description||'No task description provided.'}</p><div className="mt-3 flex flex-wrap gap-3 text-xs text-[var(--color-text-muted)]"><span>Priority: {readable(task.priority)}</span>{task.due_at&&<span><CalendarDays className="mr-1 inline h-3.5 w-3.5"/>Due {new Date(task.due_at).toLocaleString('en-IN')}</span>}{task.report&&<span><MapPin className="mr-1 inline h-3.5 w-3.5"/>Report #{task.report.report_number} · {task.report.location_label}</span>}{task.asset&&<span><Wrench className="mr-1 inline h-3.5 w-3.5"/>{task.asset.asset_code} · {task.asset.name}</span>}</div><p className="mt-2 text-xs text-[var(--color-action)]">{expanded?'Hide task details':'Open task details and actions'}</p></button>
+    {expanded&&<div className="mt-4 border-t border-[var(--color-border)] pt-4"><div className="grid gap-3 sm:grid-cols-2"><div><p className="text-xs text-[var(--color-text-muted)]">Category</p><p className="text-sm text-[var(--color-text)]">{task.category?.name||'Not specified'}</p></div><div><p className="text-xs text-[var(--color-text-muted)]">Scheduled</p><p className="text-sm text-[var(--color-text)]">{task.scheduled_at?new Date(task.scheduled_at).toLocaleString('en-IN'):'Not scheduled'}</p></div><div><p className="text-xs text-[var(--color-text-muted)]">Location</p><p className="text-sm text-[var(--color-text)]">{task.report?.location_label||task.asset?.address||'No location recorded'}</p></div><div><p className="text-xs text-[var(--color-text-muted)]">Task ID</p><p className="break-all font-mono text-xs text-[var(--color-text-muted)]">{task.id}</p></div></div>
+      {task.report&&<div className="mt-4 rounded-lg bg-[var(--color-bg)] p-3"><p className="font-medium text-sm text-[var(--color-text)]">Linked citizen report #{task.report.report_number}</p><p className="mt-1 text-sm text-[var(--color-text-muted)]">{task.report.description}</p></div>}
+      {task.responsibilities.length>0&&<div className="mt-4"><h4 className="font-semibold text-sm text-[var(--color-text)]">Responsibilities</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--color-text-muted)]">{task.responsibilities.map(r=><li key={r.id}>{r.responsibility}</li>)}</ul></div>}
+      {task.instructions.length>0&&<div className="mt-4"><h4 className="font-semibold text-sm text-[var(--color-text)]">Latest work instructions</h4>{[...task.instructions].sort((a,b)=>b.version_number-a.version_number).slice(0,1).map(i=><p key={i.version_number} className="mt-2 whitespace-pre-wrap rounded-lg bg-[var(--color-bg)] p-3 text-sm text-[var(--color-text-muted)]">{i.instructions}</p>)}</div>}
+      {task.activity.length>0&&<div className="mt-4"><h4 className="font-semibold text-sm text-[var(--color-text)]">Task activity</h4><ol className="mt-2 space-y-2">{[...task.activity].sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,8).map(a=><li key={a.id} className="flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-muted)]"><span>{readable(a.activity_type)}</span><time>{new Date(a.created_at).toLocaleString('en-IN')}</time></li>)}</ol></div>}
+      {message&&<p role="status" className="mt-3 text-sm text-[var(--color-text-muted)]">{message}</p>}
+      <div className="mt-4 flex flex-wrap gap-2">{canStart&&<button disabled={busy} onClick={()=>void start()} className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"><Play className="h-4 w-4"/>Start work</button>}{canSubmit&&<button onClick={()=>setMessage('Complete the submission form below.')} className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-semibold text-[var(--color-text)]"><Upload className="h-4 w-4"/>Submit for verification</button>}</div>
+      {canSubmit&&<form onSubmit={submit} className="mt-4 space-y-3 rounded-xl border border-[var(--color-border)] p-4"><h4 className="font-semibold text-sm text-[var(--color-text)]">Work completion submission</h4><label className="block text-sm text-[var(--color-text)]">Work summary<textarea required minLength={10} value={summary} onChange={e=>setSummary(e.target.value)} rows={4} placeholder="Describe the work completed, materials used and outcome…" className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 text-sm"/></label><label className="block text-sm text-[var(--color-text)]">Evidence (photos or PDF, optional)<input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setFiles(Array.from(e.target.files??[]))} className="mt-1 block w-full text-sm"/><span className="text-xs text-[var(--color-text-muted)]">JPEG, PNG, WebP or PDF; maximum 15 MB per file.</span></label>{files.length>0&&<p className="text-xs text-[var(--color-text-muted)]">{files.map(f=>f.name).join(', ')}</p>}<button disabled={busy} className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy?'Submitting…':'Submit work for verification'}</button></form>}
+    </div>}</article>;
 }
 
 export function StaffTasksPage() {
-  return (
-    <PlaceholderPage title="My Assigned Tasks" description="Review maintenance work orders assigned to your account, including their priority, location and due dates.">
-      <Card padding="lg">
-        <CardHeader title="Assigned tasks" subtitle="Work orders currently assigned to you." />
-        <div className="rounded-xl border border-[var(--color-border)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">No tasks have been assigned to you.</div>
-      </Card>
-    </PlaceholderPage>
-  );
+  const remote=useRemote(loadStaffTasks); const [tab,setTab]=useState<'assigned'|'offers'>('assigned');
+  return <PlaceholderPage title="My Tasks" description="Review offers, assigned work, instructions, due dates and submit completed work for administrator verification."><div className="space-y-5"><div className="flex flex-wrap gap-2"><button onClick={()=>setTab('assigned')} className={`rounded-lg px-4 py-2 text-sm ${tab==='assigned'?'bg-[var(--color-primary)] text-white':'border border-[var(--color-border)] text-[var(--color-text)]'}`}>Assigned tasks</button><button onClick={()=>setTab('offers')} className={`rounded-lg px-4 py-2 text-sm ${tab==='offers'?'bg-[var(--color-primary)] text-white':'border border-[var(--color-border)] text-[var(--color-text)]'}`}>Task offers</button></div>{tab==='offers'?<OfferList onDone={()=>void remote.refresh()}/>:<Card padding="lg"><div className="flex flex-wrap items-center justify-between gap-3"><CardHeader title="Active assignments" subtitle="Only assignments linked to your signed-in staff account are displayed."/><RefreshButton loading={remote.loading} onClick={()=>void remote.refresh()}/></div><State loading={remote.loading} error={remote.error} empty={!remote.data?.length}>{remote.data?.map(task=><div key={task.assignment_id} className="mb-3"><TaskCard task={task} onRefresh={()=>void remote.refresh()}/></div>)}</State></Card>}</div></PlaceholderPage>;
 }
 
-export function StaffResponsibilitiesPage() { return <PlaceholderPage title="My Responsibilities" description="Review the assets and service areas assigned to your account."><Card padding="lg"><CardHeader title="Assigned areas and assets" subtitle="Your current maintenance responsibilities." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No assets or service areas have been assigned to you.</p></Card></PlaceholderPage>; }
-export function StaffWorkHistoryPage() { return <PlaceholderPage title="My Work History" description="Review completed maintenance work and the actions recorded for each assignment."><Card padding="lg"><CardHeader title="Completed work" subtitle="Your completed maintenance assignments." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No completed work is available.</p></Card></PlaceholderPage>; }
-export function StaffCalendarPage() { return <PlaceholderPage title="Personal Maintenance Calendar" description="Review upcoming maintenance assignments and scheduled work."><Card padding="lg"><CardHeader title="Upcoming schedule" subtitle="Dates and deadlines for your assigned work." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">There are no scheduled maintenance activities.</p></Card></PlaceholderPage>; }
-export function StaffNotificationsPage() { return <PlaceholderPage title="Notifications" description="Updates about assigned tasks, deadlines and maintenance activity."><Card padding="lg"><CardHeader title="Your notifications" subtitle="Recent work and account updates." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have no notifications.</p></Card></PlaceholderPage>; }
+export function StaffResponsibilitiesPage() { const r=useRemote(loadStaffResponsibilities); return <PlaceholderPage title="My Responsibilities" description="Assets and task-specific responsibilities attached to your active assignments."><Card padding="lg"><div className="flex justify-between gap-3"><CardHeader title="Assigned responsibilities" subtitle="These records come from your active task assignments."/><RefreshButton loading={r.loading} onClick={()=>void r.refresh()}/></div><State loading={r.loading} error={r.error} empty={!r.data?.length}>{r.data?.map((row:any)=>{const t=row.maintenance_tasks;return <article key={row.id} className="mb-3 rounded-xl border border-[var(--color-border)] p-4"><h3 className="font-semibold text-[var(--color-text)]">Task #{t.task_number} · {t.title}</h3><p className="mt-1 text-xs text-[var(--color-text-muted)]">{t.assets?`${t.assets.asset_code} · ${t.assets.name}`:'No asset linked'} · {t.infrastructure_categories?.name||'Uncategorised'}</p>{row.task_responsibilities?.length?<ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--color-text-muted)]">{row.task_responsibilities.map((x:any)=><li key={x.id}>{x.responsibility}</li>)}</ul>:<p className="mt-3 text-sm text-[var(--color-text-muted)]">No additional responsibility notes have been recorded for this assignment.</p>}</article>;})}</State></Card></PlaceholderPage>; }
 
+export function StaffWorkHistoryPage() { const r=useRemote(loadStaffHistory); return <PlaceholderPage title="My Work History" description="Archived maintenance work and assignment records associated with your staff account."><Card padding="lg"><div className="flex justify-between gap-3"><CardHeader title="Completed and archived work" subtitle="History is read from the permanent archive tables."/><RefreshButton loading={r.loading} onClick={()=>void r.refresh()}/></div><State loading={r.loading} error={r.error} empty={!r.data?.tasks.length}>{r.data?.tasks.map((t:any)=><article key={t.id} className="mb-3 rounded-xl border border-[var(--color-border)] p-4"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold text-[var(--color-text)]">Task #{t.task_number} · {t.title}</h3><StatusBadge tone="success" label={readable(t.final_status)}/></div><p className="mt-2 text-xs text-[var(--color-text-muted)]">Archived {new Date(t.archived_at).toLocaleString('en-IN')}</p><pre className="mt-3 whitespace-pre-wrap break-words text-xs text-[var(--color-text-muted)]">{JSON.stringify(t.summary,null,2)}</pre></article>)}</State></Card></PlaceholderPage>; }
+
+export function StaffCalendarPage() { const r=useRemote(loadStaffCalendar); return <PlaceholderPage title="Personal Maintenance Calendar" description="A chronological list of scheduled work and due dates from your active assignments."><Card padding="lg"><div className="flex justify-between gap-3"><CardHeader title="Upcoming schedule" subtitle="Dates are shown only when recorded on an assigned task."/><RefreshButton loading={r.loading} onClick={()=>void r.refresh()}/></div><State loading={r.loading} error={r.error} empty={!r.data?.length}>{r.data?.map(t=><article key={t.id} className="mb-3 flex gap-3 rounded-xl border border-[var(--color-border)] p-4"><CalendarDays className="mt-1 h-5 w-5 text-[var(--color-action)]"/><div><h3 className="font-semibold text-[var(--color-text)]">#{t.task_number} · {t.title}</h3><p className="mt-1 text-sm text-[var(--color-text-muted)]">{t.scheduled_at?`Scheduled: ${new Date(t.scheduled_at).toLocaleString('en-IN')}`:'No scheduled start'}{t.due_at?` · Due: ${new Date(t.due_at).toLocaleString('en-IN')}`:''}</p><StatusBadge tone="info" label={readable(t.status)}/></div></article>)}</State></Card></PlaceholderPage>; }
+
+export function StaffNotificationsPage() { const r=useRemote(loadStaffNotifications); const [busy,setBusy]=useState(''); const [notice,setNotice]=useState(''); const mark=async(id:string)=>{setBusy(id);setNotice('');try{await markStaffNotificationRead(id);await r.refresh();}catch(e){setNotice(e instanceof Error?e.message:'Unable to mark notification read.');}finally{setBusy('');}}; const all=async()=>{setBusy('all');try{await markAllStaffNotificationsRead();await r.refresh();}catch(e){setNotice(e instanceof Error?e.message:'Unable to update notifications.');}finally{setBusy('');}}; return <PlaceholderPage title="Notifications" description="Account notifications and updates about assigned maintenance work."><Card padding="lg"><div className="flex flex-wrap justify-between gap-3"><CardHeader title="Your notifications" subtitle="Only notifications belonging to your signed-in account are returned by row-level security."/><div className="flex gap-3"><RefreshButton loading={r.loading} onClick={()=>void r.refresh()}/><button disabled={busy==='all'||!r.data?.some((n:any)=>!n.is_read)} onClick={()=>void all()} className="text-sm text-[var(--color-action)]">Mark all read</button></div></div>{notice&&<p role="alert" className="mb-3 text-sm text-red-500">{notice}</p>}<State loading={r.loading} error={r.error} empty={!r.data?.length}>{r.data?.map((n:any)=><article key={n.id} className={`mb-3 rounded-xl border p-4 ${n.is_read?'border-[var(--color-border)]':'border-[var(--color-primary)]'}`}><div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold text-[var(--color-text)]">{n.title}</h3><p className="mt-1 text-sm text-[var(--color-text-muted)]">{n.body}</p><p className="mt-2 text-xs text-[var(--color-text-muted)]">{new Date(n.created_at).toLocaleString('en-IN')}</p></div>{!n.is_read&&<button disabled={!!busy} onClick={()=>void mark(n.id)} aria-label="Mark as read" className="rounded-lg border border-[var(--color-border)] p-2"><Check className="h-4 w-4"/></button>}</div></article>)}</State></Card></PlaceholderPage>; }
 
 export function StaffProfilePage() {
-  const { profile, user, loading, profileError } = useAuth();
-
-  const displayProfile = profile;
-  const displayEmail = user?.email;
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [savedNotice, setSavedNotice] = useState(false);
-  const [validationError, setValidationError] = useState('');
-
-  useEffect(() => {
-    setFullName(displayProfile?.full_name ?? '');
-    setPhone(displayProfile?.phone ?? '');
-  }, [displayProfile]);
-
-  const formatDate = (value?: string) => {
-    if (!value) return 'Not available';
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return 'Not available';
-
-    return date.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    });
-  };
-
-  if (loading) {
-    return (
-      <PlaceholderPage
-        title="My Profile"
-        description="Loading your account information..."
-      />
-    );
-  }
-
-  if (profileError || !profile) {
-    return (
-      <PlaceholderPage
-        title="My Profile"
-        description={profileError || 'Your profile information is currently unavailable.'}
-      />
-    );
-  }
-
-  if (!displayProfile) {
-    return (
-      <PlaceholderPage
-        title="My Profile"
-        description="Your profile information is currently unavailable."
-      />
-    );
-  }
-
-  const initials = fullName
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
-
-  const handleCancel = () => {
-    setFullName(displayProfile.full_name);
-    setPhone(displayProfile.phone ?? '');
-    setValidationError('');
-    setSavedNotice(false);
-    setIsEditing(false);
-  };
-
-  const handleSave = () => {
-    if (!fullName.trim()) {
-      setValidationError('Full name is required.');
-      return;
-    }
-
-    setValidationError('');
-    setSavedNotice(true);
-    setIsEditing(false);
-  };
-
-  return (
-    <PlaceholderPage
-      title="My Profile"
-      description="View and manage your maintenance staff account information."
-    >
-      <div className="space-y-6">
-
-        {savedNotice && (
-          <div className="rounded-xl border border-[var(--color-border)] p-4">
-            <p className="text-sm text-[var(--color-text)]">
-              Preview updated locally. Changes have not been saved to your account.
-            </p>
-          </div>
-        )}
-
-        <Card padding="lg">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-2xl font-bold text-white">
-              {initials || 'ST'}
-            </div>
-
-            <div className="min-w-0">
-              <h2 className="text-xl font-semibold text-[var(--color-text)]">
-                {fullName || 'Maintenance Staff'}
-              </h2>
-              <p className="mt-1 break-all text-sm text-[var(--color-text-muted)]">
-                {displayEmail || 'Email not available'}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <StatusBadge tone="info" label="Maintenance Staff" />
-                <StatusBadge
-                  tone={displayProfile.account_status === 'active' ? 'success' : 'awaiting'}
-                  label={displayProfile.account_status === 'active' ? 'Active' : 'Suspended'}
-                />
-              </div>
-            </div>
-
-            {!isEditing && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSavedNotice(false);
-                  setIsEditing(true);
-                }}
-                className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 sm:ml-auto"
-              >
-                Edit Profile
-              </button>
-            )}
-          </div>
-        </Card>
-
-        <Card padding="lg">
-          <CardHeader
-            title="Personal Information"
-            subtitle="Information associated with your staff account."
-          />
-
-          {isEditing ? (
-            <div className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--color-text)]">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--color-text)]">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  value={displayEmail || ''}
-                  disabled
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2.5 text-sm text-[var(--color-text-muted)] opacity-70"
-                />
-                <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                  Email cannot be changed here.
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-[var(--color-text)]">
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                />
-              </div>
-
-              {validationError && (
-                <p className="text-sm text-red-500">{validationError}</p>
-              )}
-
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
-                >
-                  Save Preview
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="rounded-lg border border-[var(--color-border)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text)] hover:bg-[var(--color-bg)]"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <p className="text-sm text-[var(--color-text-muted)]">Full Name</p>
-                <p className="mt-1 font-medium text-[var(--color-text)]">
-                  {fullName || 'Not provided'}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm text-[var(--color-text-muted)]">Email Address</p>
-                <p className="mt-1 break-all font-medium text-[var(--color-text)]">
-                  {displayEmail || 'Not available'}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm text-[var(--color-text-muted)]">Phone Number</p>
-                <p className="mt-1 font-medium text-[var(--color-text)]">
-                  {phone || 'Not provided'}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm text-[var(--color-text-muted)]">Account Role</p>
-                <p className="mt-1 font-medium capitalize text-[var(--color-text)]">
-                  {displayProfile.role}
-                </p>
-              </div>
-            </div>
-          )}
-        </Card>
-
-        <Card padding="lg">
-          <CardHeader
-            title="Professional Skills"
-            subtitle="Skills associated with your maintenance staff account."
-          />
-
-          {displayProfile.staff_skills.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {displayProfile.staff_skills.map((skill, index) => (
-                <span
-                  key={`${skill}-${index}`}
-                  className="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-text)]"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-[var(--color-text-muted)]">
-              No professional skills have been added to this account yet.
-            </p>
-          )}
-        </Card>
-
-        <Card padding="lg">
-          <CardHeader
-            title="Account Information"
-            subtitle="Account registration and update details."
-          />
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <p className="text-sm text-[var(--color-text-muted)]">Account Created</p>
-              <p className="mt-1 font-medium text-[var(--color-text)]">
-                {formatDate(displayProfile.created_at)}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-sm text-[var(--color-text-muted)]">Last Updated</p>
-              <p className="mt-1 font-medium text-[var(--color-text)]">
-                {formatDate(displayProfile.updated_at)}
-              </p>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </PlaceholderPage>
-  );
+  const {profile,user,loading,profileError,refreshProfile}=useAuth(); const [editing,setEditing]=useState(false); const [name,setName]=useState(''); const [phone,setPhone]=useState(''); const [saving,setSaving]=useState(false); const [notice,setNotice]=useState(''); const [error,setError]=useState(''); const skills=useRemote(getStaffSkills);
+  useEffect(()=>{setName(profile?.full_name??'');setPhone(profile?.phone??'');},[profile]);
+  const save=async(e:FormEvent)=>{e.preventDefault();if(!name.trim()){setError('Full name is required.');return;}setSaving(true);setError('');setNotice('');try{await updateStaffProfile({full_name:name,phone});await refreshProfile();setEditing(false);setNotice('Profile updated successfully.');}catch(err){setError(err instanceof Error?err.message:'Unable to save profile.');}finally{setSaving(false);}};
+  if(loading)return <PlaceholderPage title="My Profile" description="Loading your account information…"/>;
+  if(profileError||!profile)return <PlaceholderPage title="My Profile" description={profileError||'Profile unavailable.'}/>;
+  return <PlaceholderPage title="My Profile" description="Manage your maintenance staff account details and review the skills submitted with your application."><div className="space-y-5">{notice&&<p role="status" className="rounded-lg bg-green-500/10 p-3 text-sm text-green-700">{notice}</p>}<Card padding="lg"><div className="flex flex-wrap items-center gap-4"><div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-primary)] text-xl font-bold text-white"><User/></div><div><h2 className="text-xl font-semibold text-[var(--color-text)]">{profile.full_name}</h2><p className="text-sm text-[var(--color-text-muted)]">{user?.email}</p><StatusBadge tone={profile.account_status==='active'?'success':'awaiting'} label={readable(profile.account_status)}/></div></div></Card><Card padding="lg"><CardHeader title="Personal information" subtitle="Changes are saved to your Supabase profile."/>{editing?<form onSubmit={save} className="space-y-4"><label className="block text-sm">Full name<input value={name} onChange={e=>setName(e.target.value)} required className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3"/></label><label className="block text-sm">Email<input value={user?.email??''} disabled className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3 opacity-60"/></label><label className="block text-sm">Phone<input value={phone} onChange={e=>setPhone(e.target.value)} className="mt-1 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-3"/></label>{error&&<p className="text-sm text-red-500">{error}</p>}<div className="flex gap-2"><button disabled={saving} className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-white">{saving?'Saving…':'Save changes'}</button><button type="button" onClick={()=>{setEditing(false);setName(profile.full_name);setPhone(profile.phone??'');setError('');}} className="rounded-lg border border-[var(--color-border)] px-4 py-2">Cancel</button></div></form>:<><div className="grid gap-4 sm:grid-cols-2"><div><p className="text-xs text-[var(--color-text-muted)]">Full name</p><p className="font-medium">{profile.full_name}</p></div><div><p className="text-xs text-[var(--color-text-muted)]">Email</p><p className="break-all font-medium">{user?.email??'Unavailable'}</p></div><div><p className="text-xs text-[var(--color-text-muted)]">Phone</p><p className="font-medium">{profile.phone||'Not provided'}</p></div><div><p className="text-xs text-[var(--color-text-muted)]">Account created</p><p className="font-medium">{new Date(profile.created_at).toLocaleDateString('en-IN')}</p></div></div><button onClick={()=>setEditing(true)} className="mt-5 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white">Edit profile</button></>}</Card><Card padding="lg"><div className="flex justify-between"><CardHeader title="Professional skills" subtitle="Skills and experience recorded against your staff account."/><RefreshButton loading={skills.loading} onClick={()=>void skills.refresh()}/></div><State loading={skills.loading} error={skills.error} empty={!skills.data?.length}>{skills.data?.map((s:any)=><div key={s.name} className="flex flex-wrap justify-between border-b border-[var(--color-border)] py-3 text-sm"><span>{s.name}</span><span className="text-[var(--color-text-muted)]">{s.proficiency||'Proficiency not recorded'}{s.years_experience!=null?` · ${s.years_experience} years`:''}</span></div>)}</State></Card></div></PlaceholderPage>;
 }
 
-
-export function StaffSettingsPage() { return <PlaceholderPage title="Settings" description="Review your account and application preferences."><Card padding="lg"><CardHeader title="Account preferences" subtitle="Your current account preferences." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No additional preferences are configured.</p></Card></PlaceholderPage>; }
+export function StaffSettingsPage() { return <PlaceholderPage title="Settings" description="Account security and session settings."><Card padding="lg"><CardHeader title="Account security" subtitle="Authentication is managed by Supabase Auth."/><p className="text-sm text-[var(--color-text-muted)]">Your password is not stored in the application profile. Use the sign-in page’s password recovery option to reset your password. Contact an administrator if your staff account is suspended.</p></Card></PlaceholderPage>; }

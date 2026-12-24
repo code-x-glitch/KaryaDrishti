@@ -1,5 +1,7 @@
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { loadAdminAssets, saveAdminAsset, softDeleteAdminAsset, type DbRow } from '@/lib/api/adminDashboard';
+import { requireSupabase } from '@/lib/supabase';
 import {
   Plus,
   Search,
@@ -32,7 +34,10 @@ type AssetStatus = 'Active' | 'Under Maintenance' | 'Inactive' | 'Decommissioned
 type AssetCondition = 'Excellent' | 'Good' | 'Fair' | 'Poor' | 'Critical';
 
 interface Asset {
+  /** UUID primary key used for Supabase updates/deletes. */
   id: string;
+  /** Human-readable asset_code shown in the Admin UI. */
+  assetCode?: string;
   name: string;
   category: string;
   assetType: string;
@@ -56,15 +61,8 @@ interface Asset {
 }
 
 const categories = [
-  'Roads and Footpaths',
-  'Streetlights',
-  'Water Supply',
-  'Drainage Systems',
-  'Public Buildings',
-  'Parks and Playgrounds',
-  'Waste Management',
-  'Public Toilets',
-  'Other Infrastructure',
+  'Roads', 'Streetlights', 'Water Supply', 'Drainage', 'Sanitation',
+  'Public Buildings', 'Parks and Public Spaces', 'Waste Management', 'Other',
 ];
 
 const categoryOptions = categories.map((item) => ({
@@ -112,9 +110,6 @@ const emptyAsset: Omit<Asset, 'id'> = {
 
 const initialAssets: Asset[] = [];
 
-function createAssetId(number: number) {
-  return `AST-${new Date().getFullYear()}-${String(number).padStart(6, '0')}`;
-}
 
 function statusStyle(status: AssetStatus) {
   switch (status) {
@@ -172,8 +167,35 @@ export function AdminAssetsPage() {
   const [modalMode, setModalMode] = useState<'add' | 'edit' | 'view' | null>(null);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [form, setForm] = useState<Omit<Asset, 'id'>>(emptyAsset);
-  const [nextId, setNextId] = useState(5);
   const [formError, setFormError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
+
+  const refreshAssets = async () => {
+    setLoading(true); setLoadError('');
+    try {
+      const rows = await loadAdminAssets();
+      setAssets(rows.map((row: DbRow) => ({
+        id: String(row.id ?? ''), assetCode: String(row.asset_code ?? row.id ?? ''), name: String(row.name ?? ''),
+        category: String((row.infrastructure_categories as DbRow | null)?.name ?? ''),
+        assetType: String(row.asset_type ?? ''), description: String(row.description ?? ''),
+        department: String(row.department ?? ''), latitude: row.latitude == null ? '' : String(row.latitude),
+        longitude: row.longitude == null ? '' : String(row.longitude), address: String(row.address ?? ''),
+        area: String(row.area ?? row.ward ?? ''), landmark: String(row.landmark ?? ''),
+        condition: (String(row.condition ?? 'good').replace(/^./, c => c.toUpperCase()) as AssetCondition),
+        status: (({ active: 'Active', under_maintenance: 'Under Maintenance', inactive: 'Inactive', retired: 'Decommissioned' } as Record<string, AssetStatus>)[String(row.status)] ?? 'Active'),
+        installationDate: String(row.installation_date ?? ''), manufacturer: String(row.manufacturer ?? ''),
+        modelNumber: String(row.model ?? ''), serialNumber: String(row.serial_number ?? ''),
+        estimatedCost: row.estimated_cost == null ? '' : String(row.estimated_cost),
+        warrantyExpiry: String(row.warranty_expiry ?? ''),
+        maintenanceFrequency: row.maintenance_frequency_days == null ? '' : String(row.maintenance_frequency_days), notes: String(row.notes ?? ''),
+      })));
+    } catch (error) { setLoadError(error instanceof Error ? error.message : 'Unable to load assets.'); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => { void refreshAssets(); }, []);
 
   const filteredAssets = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -181,7 +203,7 @@ export function AdminAssetsPage() {
     return assets.filter((asset) => {
       const matchesSearch =
         !query ||
-        asset.id.toLowerCase().includes(query) ||
+        (asset.assetCode ?? asset.id).toLowerCase().includes(query) ||
         asset.name.toLowerCase().includes(query) ||
         asset.category.toLowerCase().includes(query) ||
         asset.area.toLowerCase().includes(query);
@@ -253,7 +275,7 @@ export function AdminAssetsPage() {
     }));
   };
 
-  const saveAsset = (event: FormEvent<HTMLFormElement>) => {
+  const saveAsset = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError('');
 
@@ -280,25 +302,49 @@ export function AdminAssetsPage() {
       return;
     }
 
-    if (modalMode === 'edit' && selectedAsset) {
-      setAssets((previous) =>
-        previous.map((asset) =>
-          asset.id === selectedAsset.id
-            ? { ...form, id: selectedAsset.id }
-            : asset,
-        ),
-      );
-    } else {
-      const newAsset: Asset = {
-        ...form,
-        id: createAssetId(nextId),
+    setSaving(true);
+    try {
+      const { data: auth } = await requireSupabase().auth.getUser();
+      const supabase = requireSupabase();
+      const { data: categoryRow, error: categoryError } = await supabase.from('infrastructure_categories').select('id').eq('name', form.category).maybeSingle();
+      if (categoryError) throw categoryError;
+      if (!categoryRow) throw new Error('Selected category is not available in the database.');
+      const statusMap: Record<AssetStatus, string> = { Active: 'active', 'Under Maintenance': 'under_maintenance', Inactive: 'inactive', Decommissioned: 'retired' };
+      const payload: DbRow = {
+        name: form.name.trim(), category_id: categoryRow.id, asset_type: form.assetType || null,
+        description: form.description || null, department: form.department || null,
+        latitude: form.latitude ? Number(form.latitude) : null, longitude: form.longitude ? Number(form.longitude) : null,
+        address: form.address || null, area: form.area || null, landmark: form.landmark || null,
+        condition: form.condition.toLowerCase(), status: statusMap[form.status],
+        installation_date: form.installationDate || null, manufacturer: form.manufacturer || null,
+        model: form.modelNumber || null, serial_number: form.serialNumber || null,
+        estimated_cost: form.estimatedCost ? Number(form.estimatedCost) : null,
+        warranty_expiry: form.warrantyExpiry || null,
+        maintenance_frequency_days: form.maintenanceFrequency ? Number(form.maintenanceFrequency) : null,
+        notes: form.notes || null,
       };
-
-      setAssets((previous) => [newAsset, ...previous]);
-      setNextId((previous) => previous + 1);
-    }
-
-    closeModal();
+      if (!selectedAsset) {
+        payload.asset_code = `AST-${Date.now()}`;
+        payload.created_by = auth.user?.id ?? null;
+      }
+      const existing = selectedAsset ? assets.find(a => a.id === selectedAsset.id) : undefined;
+      await saveAdminAsset(existing?.id ?? null, payload);
+      await refreshAssets();
+      closeModal();
+    } catch (error) {
+      // Supabase/PostgREST errors are plain objects, not always Error instances.
+      // Preserve the database message so permission, constraint and schema errors
+      // are visible instead of replacing them with the unhelpful generic message.
+      const dbError = error as { message?: string; details?: string; hint?: string; code?: string } | null;
+      const message = [
+        dbError?.message,
+        dbError?.details,
+        dbError?.hint ? `Hint: ${dbError.hint}` : '',
+        dbError?.code ? `Code: ${dbError.code}` : '',
+      ].filter(Boolean).join(' | ');
+      setFormError(message || (error instanceof Error ? error.message : 'Unable to save asset. Check the browser console for the original error.'));
+      console.error('Admin asset save failed:', error);
+    } finally { setSaving(false); }
   };
 
   const deleteAsset = (asset: Asset) => {
@@ -308,13 +354,15 @@ export function AdminAssetsPage() {
 
     if (!confirmed) return;
 
-    setAssets((previous) =>
-      previous.filter((item) => item.id !== asset.id),
-    );
-
-    if (selectedAsset?.id === asset.id) {
-      closeModal();
-    }
+    void (async () => {
+      try {
+        const row = assets.find(item => item.id === asset.id);
+        if (!row) return;
+        await softDeleteAdminAsset(asset.id);
+        await refreshAssets();
+        if (selectedAsset?.id === asset.id) closeModal();
+      } catch (error) { window.alert(error instanceof Error ? error.message : 'Unable to delete asset.'); }
+    })();
   };
 
   const statCards = [
@@ -363,6 +411,8 @@ export function AdminAssetsPage() {
         </Button>
       </div>
 
+      {loadError && <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/5 p-3 text-sm text-red-600">{loadError} <button className="ml-2 underline" onClick={() => void refreshAssets()}>Retry</button></div>}
+      {loading && <p className="text-sm text-[var(--color-text-muted)]">Loading assets from database…</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {statCards.map((stat) => {
           const Icon = stat.icon;
@@ -445,7 +495,7 @@ export function AdminAssetsPage() {
                       {asset.name}
                     </p>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                      {asset.id}
+                      {asset.assetCode ?? asset.id}
                     </p>
                   </td>
 
@@ -551,7 +601,7 @@ export function AdminAssetsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {[
                     ['Asset Name', selectedAsset.name],
-                    ['Asset ID', selectedAsset.id],
+                    ['Asset ID', selectedAsset.assetCode ?? selectedAsset.id],
                     ['Category', selectedAsset.category],
                     ['Asset Type', selectedAsset.assetType],
                     ['Department', selectedAsset.department],
@@ -612,7 +662,7 @@ export function AdminAssetsPage() {
                   </h3>
 
                   {modalMode === 'edit' && selectedAsset && (
-                    <Input label="Asset ID" value={selectedAsset.id} disabled />
+                    <Input label="Asset ID" value={selectedAsset.assetCode ?? selectedAsset.id} disabled />
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -837,8 +887,8 @@ export function AdminAssetsPage() {
                     Cancel
                   </Button>
 
-                  <Button type="submit" leftIcon={<Plus className="h-4 w-4" />}>
-                    {modalMode === 'edit' ? 'Save Changes' : 'Register Asset'}
+                  <Button type="submit" disabled={saving} leftIcon={<Plus className="h-4 w-4" />}>
+                    {saving ? 'Saving…' : modalMode === 'edit' ? 'Save Changes' : 'Register Asset'}
                   </Button>
                 </div>
               </form>

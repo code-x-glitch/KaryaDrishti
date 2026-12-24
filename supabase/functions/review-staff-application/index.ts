@@ -50,20 +50,34 @@ Deno.serve(async (req) => {
         .maybeSingle();
       if (error) return json({ error: error.message }, 400);
       if (!updated) return json({ error: 'The application changed while you were reviewing it. Refresh and try again.' }, 409);
+      if (app.application_source === 'direct_registration' && app.provisioned_auth_user_id) {
+        const { data: pendingUser } = await admin.auth.admin.getUserById(app.provisioned_auth_user_id);
+        const metadata = pendingUser.user?.app_metadata || {};
+        if (metadata.pending_staff_application === true && metadata.staff_application_id === app.id) {
+          const { error: deleteError } = await admin.auth.admin.deleteUser(app.provisioned_auth_user_id);
+          if (deleteError) console.error('[review-staff-application] Could not remove rejected pending Auth identity:', deleteError.message);
+        }
+      }
       return json({ ok: true, status: 'rejected', message: 'Application rejected.', applicantEmail: app.applicant_email, applicationSource: app.application_source });
     }
 
     if (app.application_source === 'citizen_conversion') {
       if (app.status !== 'pending') return json({ error: 'This citizen application is no longer pending.' }, 409);
-      const { data: updated, error } = await admin
-        .from('staff_applications')
-        .update({ status: 'approved', review_note: reviewNote, reviewed_by: auth.user.id, reviewed_at: new Date().toISOString() })
-        .eq('id', app.id)
-        .eq('status', 'pending')
-        .select('id')
-        .maybeSingle();
+
+      // Perform the profile-role change and application approval in one database
+      // transaction. The RPC verifies the active administrator and active Citizen,
+      // preserves the existing auth user ID, updates staff_skills, and records the
+      // status transition in staff_application_events.
+      const { data: result, error } = await admin.rpc('approve_citizen_staff_application', {
+        p_application_id: app.id,
+        p_admin_id: auth.user.id,
+        p_review_note: reviewNote,
+      });
       if (error) return json({ error: error.message }, 400);
-      if (!updated) return json({ error: 'The application changed while you were reviewing it. Refresh and try again.' }, 409);
+      if (!result || result.ok !== true) {
+        const status = result?.conflict ? 409 : 400;
+        return json({ error: result?.message || 'Could not approve this application.' }, status);
+      }
       return json({ ok: true, status: 'approved', message: 'Citizen account converted to maintenance staff. The same account and user ID were preserved.', applicantEmail: app.applicant_email, applicationSource: app.application_source });
     }
 
@@ -101,32 +115,24 @@ Deno.serve(async (req) => {
       const redirectTo = siteUrl ? `${siteUrl.replace(/\/$/, '')}/forgot-password` : undefined;
 
       if (!authUserId) {
-        // Never search all Auth users or mutate an account just because its email matches.
-        // Existing accounts must use the authenticated Citizen-conversion route.
+        // Legacy applications created before password-at-application support use an invite.
+        const siteUrl = Deno.env.get('APP_SITE_URL') || Deno.env.get('SITE_URL');
+        const redirectTo = siteUrl ? `${siteUrl.replace(/\/$/, '')}/forgot-password` : undefined;
         const invited = await admin.auth.admin.inviteUserByEmail(email, {
           redirectTo,
           data: { full_name: app.applicant_full_name, phone: app.applicant_phone || undefined },
         });
         if (invited.error || !invited.data.user) {
           const msg = invited.error?.message || 'Supabase did not return the invited user.';
-          if (/already|exists|registered/i.test(msg)) {
-            throw new Error('This email already has a Supabase account. The account owner must sign in as a Citizen and apply from Settings; existing accounts are never silently linked.');
-          }
+          if (/already|exists|registered/i.test(msg)) throw new Error('This email already has a Supabase account. Existing accounts must apply from their signed-in Citizen account.');
           throw new Error(msg);
         }
         authUserId = invited.data.user.id;
-
-        // Persist the exact Auth ID immediately. This makes later retries recoverable
-        // without scanning users or guessing which account belongs to the application.
         const { data: saved, error: saveError } = await admin
-          .from('staff_applications')
-          .update({ provisioned_auth_user_id: authUserId })
-          .eq('id', app.id)
-          .eq('status', 'approved_pending_account_creation')
-          .is('provisioned_auth_user_id', null)
-          .select('id')
-          .maybeSingle();
-        if (saveError || !saved) throw new Error(saveError?.message || 'Could not safely save the invited account ID. Contact an administrator before retrying.');
+          .from('staff_applications').update({ provisioned_auth_user_id: authUserId })
+          .eq('id', app.id).eq('status', 'approved_pending_account_creation')
+          .is('provisioned_auth_user_id', null).select('id').maybeSingle();
+        if (saveError || !saved) throw new Error(saveError?.message || 'Could not safely save the invited account ID.');
       }
 
       const { data: authRecord, error: authReadError } = await admin.auth.admin.getUserById(authUserId);
@@ -134,13 +140,16 @@ Deno.serve(async (req) => {
       if ((authRecord.user.email || '').toLowerCase() !== email) throw new Error('The saved Auth account email does not match this application. Manual review is required.');
 
       const metadata = authRecord.user.app_metadata || {};
-      const belongsToThisApplication = metadata.provisioned_by === 'karyadrishti_staff_approval'
-        && metadata.staff_application_id === app.id;
-      if (!belongsToThisApplication) {
+      const belongsToThisApplication = (metadata.provisioned_by === 'karyadrishti_staff_approval'
+        && metadata.staff_application_id === app.id)
+        || (metadata.pending_staff_application === true && metadata.staff_application_id === app.id);
+      if (metadata.provisioned_by !== 'karyadrishti_staff_approval' || metadata.staff_application_id !== app.id) {
         const { data: updatedAuth, error: metadataError } = await admin.auth.admin.updateUserById(authUserId, {
+          email_confirm: true,
           app_metadata: {
             ...metadata,
             role: 'staff',
+            pending_staff_application: false,
             provisioned_by: 'karyadrishti_staff_approval',
             staff_application_id: app.id,
           },
@@ -198,7 +207,7 @@ Deno.serve(async (req) => {
       if (finalError || !finalized) throw new Error(finalError?.message || 'Account was provisioned, but the application could not be finalized. Retry the approval to finish safely.');
 
       // Keep the status token until its expiry so the applicant can see the final result.
-      return json({ ok: true, status: 'approved', message: 'Staff account created. The applicant must use the invitation email to set a password.', applicantEmail: email, applicationSource: app.application_source });
+      return json({ ok: true, status: 'approved', message: 'Staff account activated. The applicant can now sign in using the password chosen during registration.', applicantEmail: email, applicationSource: app.application_source });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown provisioning error';
       await failProvisioning(admin, app.id, message);

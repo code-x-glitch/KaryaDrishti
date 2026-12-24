@@ -65,19 +65,48 @@ export async function signOut() {
   if (error) throw error;
 }
 
+
 export async function requestPasswordReset(email: string) {
   const sb = requireSupabase();
-  const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-    redirectTo: `${window.location.origin}/forgot-password`,
-  });
+
+  const redirectTo = import.meta.env.PROD
+    ? 'https://karya-drishti-mu.vercel.app/forgot-password'
+    : `${window.location.origin}/forgot-password`;
+
+  const { error } = await sb.auth.resetPasswordForEmail(
+    email.trim().toLowerCase(),
+    { redirectTo },
+  );
+
   if (error) throw error;
 }
 
-export async function updatePassword(password: string) {
+
+
+export async function updatePassword(
+  password: string,
+  expectedEmail: string,
+) {
   const sb = requireSupabase();
+
+  const { data, error: userError } = await sb.auth.getUser();
+
+  if (userError) throw userError;
+
+  const actualEmail = data.user?.email?.trim().toLowerCase();
+  const expected = expectedEmail.trim().toLowerCase();
+
+  if (!actualEmail || actualEmail !== expected) {
+    throw new Error(
+      'Recovery session does not match the requested email address. Request a new reset link.',
+    );
+  }
+
   const { error } = await sb.auth.updateUser({ password });
+
   if (error) throw error;
 }
+
 
 export function roleHomePath(role: AppRole) {
   switch (role) {

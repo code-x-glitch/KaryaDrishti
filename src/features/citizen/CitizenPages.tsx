@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Clock3, XCircle, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Clock3, XCircle, AlertTriangle, RefreshCw, Bell, Check, MapPin } from 'lucide-react';
 import { PlaceholderPage } from '@/app/layouts/PlaceholderPage';
-import { Card, CardHeader, StatusBadge, Button } from '@/components/ui';
+import { Card, CardHeader, StatusBadge, Button, Input, Textarea } from '@/components/ui';
 import { StaffApplicationForm } from '@/features/authentication/components/StaffApplicationForm';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/feedback/Toast';
@@ -10,64 +10,77 @@ import { getMyLatestStaffApplication, submitCitizenConversionApplication, canSub
 import type { StaffApplication } from '@/types';
 import type { StaffApplicationFormValues as FormValues } from '@/lib/validation/staffApplication';
 import InteractiveMap from '@/components/shared/InteractiveMap';
+import { loadCitizenReports, loadCitizenReportDetails, loadCitizenHistory, loadCitizenFeedback, submitCitizenFeedback, loadCitizenNotifications, markCitizenNotificationRead, markAllCitizenNotificationsRead, updateCitizenProfile } from '@/lib/api/citizen';
+import type { CitizenNotification } from '@/lib/api/citizen';
+
+function useLoad<T>(loader: () => Promise<T>) {
+  const [data, setData] = useState<T | null>(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(true);
+  const refresh = useCallback(async () => { setLoading(true); setError(''); try { setData(await loader()); } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load data.'); } finally { setLoading(false); } }, [loader]);
+  useEffect(() => { void refresh(); }, [refresh]); return { data, error, loading, refresh };
+}
+const shell = (title: string, description: string, children: React.ReactNode) => <PlaceholderPage title={title} description={description}>{children}</PlaceholderPage>;
+const dateText = (v: string) => new Date(v).toLocaleString();
+const statusText = (v: string) => v.replaceAll('_',' ');
 
 export function CitizenReportsPage() {
-  return (
-    <PlaceholderPage title="My Reports" description="Review the infrastructure issues submitted from your account and follow their progress.">
-      <Card padding="lg">
-        <CardHeader title="Your submissions" subtitle="Reports associated with your citizen account." />
-        <div className="rounded-xl border border-[var(--color-border)]">
-          <div className="grid grid-cols-[minmax(0,2fr)_minmax(120px,1fr)_minmax(120px,1fr)] gap-4 border-b border-[var(--color-border)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-            <span>Report</span><span>Status</span><span>Last updated</span>
-          </div>
-          <div className="px-4"><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have not submitted any reports yet.</p></div>
-        </div>
-      </Card>
-    </PlaceholderPage>
-  );
+  const q = useLoad(loadCitizenReports);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [details, setDetails] = useState<Awaited<ReturnType<typeof loadCitizenReportDetails>> | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState('');
+
+  const toggleDetails = async (reportId: string) => {
+    if (selectedId === reportId) { setSelectedId(null); setDetails(null); return; }
+    setSelectedId(reportId); setDetails(null); setDetailsError(''); setDetailsLoading(true);
+    try { setDetails(await loadCitizenReportDetails(reportId)); }
+    catch (error) { setDetailsError(error instanceof Error ? error.message : 'Unable to load report details.'); }
+    finally { setDetailsLoading(false); }
+  };
+
+  return shell('My Reports','Review the infrastructure issues submitted from your account and follow their progress.',
+    <Card padding="lg"><CardHeader title="Your submissions" subtitle="Live reports associated with your signed-in citizen account."/>
+      <div className="space-y-3">
+        {q.loading ? <p className="py-8 text-center text-sm">Loading reports…</p> : q.error ? <p role="alert" className="text-sm text-red-600">{q.error}</p> : !q.data?.length ? <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have not submitted any reports yet.</p> : q.data.map((r) => <div key={r.id} className="rounded-xl border border-[var(--color-border)] overflow-hidden">
+          <button type="button" aria-expanded={selectedId === r.id} onClick={() => void toggleDetails(r.id)} className="w-full p-4 text-left hover:bg-[var(--color-surface-alt)] transition-colors">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold text-[var(--color-text)]">#{r.report_number} · {r.title}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{r.category?.name || 'Uncategorized'} · {dateText(r.created_at)}</p></div><div className="flex items-center gap-2"><StatusBadge tone={['resolved','closed'].includes(r.status) ? 'success' : 'info'} label={statusText(r.status)}/><span className="text-xs text-[var(--color-action)]">{selectedId === r.id ? 'Hide details' : 'View details'} ↓</span></div></div>
+            <p className="mt-3 text-sm text-[var(--color-text-muted)] line-clamp-2">{r.description}</p><p className="mt-2 flex items-center gap-1 text-xs text-[var(--color-text-muted)]"><MapPin className="h-3 w-3"/>{r.location_label}</p>
+          </button>
+          {selectedId === r.id && <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-alt)] p-4 space-y-4">
+            {detailsLoading ? <p className="text-sm">Loading full report details…</p> : detailsError ? <p role="alert" className="text-sm text-red-600">{detailsError}</p> : details && <>
+              <div className="grid gap-3 sm:grid-cols-2 text-sm"><p><span className="text-[var(--color-text-muted)]">Report ID:</span><br/><span className="font-mono text-xs break-all">{r.id}</span></p><p><span className="text-[var(--color-text-muted)]">Last updated:</span><br/>{dateText(r.updated_at)}</p><p><span className="text-[var(--color-text-muted)]">Coordinates:</span><br/>{r.latitude != null && r.longitude != null ? `${r.latitude}, ${r.longitude}` : 'Not provided'}</p><p><span className="text-[var(--color-text-muted)]">Resolved:</span><br/>{r.resolved_at ? dateText(r.resolved_at) : 'Not resolved'}</p></div>
+              {details.media.length > 0 && <section><h3 className="font-semibold text-sm mb-2">Attached photos</h3><div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{details.media.map(file => file.url ? <a key={file.id} href={file.url} target="_blank" rel="noreferrer"><img src={file.url} alt={file.caption || 'Report attachment'} className="w-full h-36 object-cover rounded-lg"/><span className="text-xs text-[var(--color-text-muted)]">{file.caption || 'Open photo'}</span></a> : <p key={file.id} className="text-xs text-[var(--color-text-muted)]">{file.caption || 'Attachment unavailable'}</p>)}</div></section>}
+              <section><h3 className="font-semibold text-sm mb-2">Status timeline</h3>{details.statusHistory.length ? <div className="space-y-3">{details.statusHistory.map(item => <div key={item.id} className="border-l-2 border-[var(--color-action)] pl-3"><p className="text-sm font-medium">{item.old_status ? statusText(item.old_status) + ' → ' : ''}{statusText(item.new_status)}</p>{item.note && <p className="text-sm text-[var(--color-text-muted)]">{item.note}</p>}<p className="text-xs text-[var(--color-text-muted)]">{dateText(item.created_at)}</p></div>)}</div> : <p className="text-sm text-[var(--color-text-muted)]">No status updates have been recorded yet.</p>}</section>
+              <section><h3 className="font-semibold text-sm mb-2">Updates and comments</h3>{details.comments.length ? <div className="space-y-2">{details.comments.map(item => <div key={item.id} className="rounded-lg border border-[var(--color-border)] p-3"><p className="text-sm">{item.body}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{dateText(item.created_at)}</p></div>)}</div> : <p className="text-sm text-[var(--color-text-muted)]">No comments or updates yet.</p>}</section>
+            </>}
+          </div>}
+        </div>)}
+      </div><div className="mt-4 flex justify-end"><Button variant="outline" onClick={() => { setSelectedId(null); setDetails(null); void q.refresh(); }} leftIcon={<RefreshCw className="h-4 w-4"/>}>Refresh reports</Button></div>
+    </Card>);
 }
 
 export function CitizenMapPage() {
-  return (
-    <PlaceholderPage
-      title="Community Map"
-      description="Explore nearby locations and select a location on the interactive map."
-    >
-      <Card padding="none" className="overflow-hidden">
-        <InteractiveMap className="h-[420px] sm:h-[500px] w-full" />
-      </Card>
-    </PlaceholderPage>
-  );
+  const q = useLoad(loadCitizenReports);
+  return shell('Community Map','Explore your community and see the locations of your submitted reports.', <div className="space-y-4"><Card padding="none" className="overflow-hidden"><InteractiveMap className="h-[420px] sm:h-[500px] w-full"/></Card><Card padding="lg"><CardHeader title="Your mapped reports" subtitle="Reports with saved coordinates."/>{q.loading ? 'Loading…' : q.error ? <p className="text-sm text-red-600">{q.error}</p> : <div className="space-y-2">{(q.data ?? []).filter(r => r.latitude != null && r.longitude != null).map(r => <p key={r.id} className="text-sm text-[var(--color-text)]">#{r.report_number} · {r.title} — {r.latitude?.toFixed(5)}, {r.longitude?.toFixed(5)}</p>)}{!(q.data ?? []).some(r => r.latitude != null && r.longitude != null) && <p className="text-sm text-[var(--color-text-muted)]">No reports with map coordinates yet.</p>}</div>}</Card></div>);
 }
-
-
 export function CitizenHistoryPage() {
-  return (
-    <PlaceholderPage title="History" description="Review report submissions, status changes and actions associated with your account.">
-      <Card padding="lg">
-        <CardHeader title="Activity timeline" subtitle="Your account activity, ordered from newest to oldest." />
-        <div className="rounded-xl border border-[var(--color-border)] px-4">
-          <p className="py-12 text-center text-sm text-[var(--color-text-muted)]">No account activity is available yet.</p>
-        </div>
-      </Card>
-    </PlaceholderPage>
-  );
+  const q = useLoad(loadCitizenHistory);
+  const entries = [...(q.data?.statusHistory ?? []).map((x: any) => ({ id:x.id, at:x.created_at, title:`Report status: ${statusText(x.old_status || 'created')} → ${statusText(x.new_status)}`, note:x.note, number:x.reports?.report_number })), ...(q.data?.archived ?? []).map((x: any) => ({ id:x.id, at:x.archived_at, title:`Report #${x.report_number} archived`, note:x.title, number:x.report_number }))].sort((a,b) => +new Date(b.at) - +new Date(a.at));
+  return shell('History','Review report status changes and archived reports from your account.', <Card padding="lg"><CardHeader title="Report activity" subtitle="Events retrieved from the database."/>{q.loading ? <p>Loading history…</p> : q.error ? <p role="alert" className="text-sm text-red-600">{q.error}</p> : !entries.length ? <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">No report history is available yet.</p> : <div className="space-y-4">{entries.map(e => <div key={e.id} className="border-l-2 border-[var(--color-action)] pl-4"><p className="font-medium text-[var(--color-text)]">{e.title}</p>{e.note && <p className="mt-1 text-sm text-[var(--color-text-muted)]">{e.note}</p>}<p className="mt-1 text-xs text-[var(--color-text-muted)]">{dateText(e.at)}</p></div>)}</div>}</Card>);
 }
-
 export function CitizenFeedbackPage() {
-  return <PlaceholderPage title="Feedback & Suggestions" description="Share feedback about public infrastructure services and review your previous submissions.">
-    <Card padding="lg"><CardHeader title="Your feedback" subtitle="Feedback submitted from your account." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have not submitted any feedback yet.</p></Card>
-  </PlaceholderPage>;
+  const q = useLoad(loadCitizenFeedback); const [rating,setRating] = useState(5); const [subject,setSubject] = useState(''); const [message,setMessage] = useState(''); const [busy,setBusy] = useState(false); const [error,setError] = useState('');
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); setError(''); try { await submitCitizenFeedback({rating,subject,message}); setSubject(''); setMessage(''); await q.refresh(); } catch (x) { setError(x instanceof Error ? x.message : 'Could not submit feedback.'); } finally { setBusy(false); } };
+  return shell('Feedback & Suggestions','Send feedback to the KaryaDrishti administration and review responses.', <div className="grid gap-6 lg:grid-cols-2"><Card padding="lg"><CardHeader title="Submit feedback" subtitle="Your feedback is saved to your account."/><form onSubmit={submit} className="space-y-4"><div><label className="mb-2 block text-sm">Rating</label><select className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3" value={rating} onChange={e=>setRating(Number(e.target.value))}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} stars</option>)}</select></div><Input label="Subject" value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Feedback subject"/><Textarea label="Message" required value={message} onChange={e=>setMessage(e.target.value)} rows={4} maxLength={5000}/>{error && <p role="alert" className="text-sm text-red-600">{error}</p>}<Button type="submit" disabled={busy || message.trim().length<2}>{busy?'Submitting…':'Submit feedback'}</Button></form></Card><Card padding="lg"><CardHeader title="Your submissions" subtitle="Previous feedback and administrator responses."/>{q.loading?'Loading…':q.error?<p className="text-sm text-red-600">{q.error}</p>:!q.data?.length?<p className="py-8 text-sm text-[var(--color-text-muted)]">No feedback submitted yet.</p>:<div className="space-y-4">{q.data.map((f:any)=><div key={f.id} className="rounded-xl border border-[var(--color-border)] p-4"><p className="font-semibold">{f.subject || 'Feedback'} · {f.rating ?? '—'}/5</p><p className="mt-2 text-sm">{f.message}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{dateText(f.created_at)}</p>{(f.feedback_responses ?? []).map((r:any)=><p key={r.id} className="mt-3 rounded-lg bg-[var(--color-surface-alt)] p-3 text-sm">Admin response: {r.response}</p>)}</div>)}</div>}</Card></div>);
 }
 export function CitizenNotificationsPage() {
-  return <PlaceholderPage title="Notifications" description="Updates about your reports, account and community activity.">
-    <Card padding="lg"><CardHeader title="Your notifications" subtitle="Recent updates related to your account." /><p className="py-10 text-center text-sm text-[var(--color-text-muted)]">You have no notifications.</p></Card>
-  </PlaceholderPage>;
+  const q = useLoad(loadCitizenNotifications); const [busy,setBusy]=useState(false); const [actionError,setActionError]=useState('');
+  const mark = async (id:string) => { setBusy(true); setActionError(''); try { await markCitizenNotificationRead(id); await q.refresh(); } catch(e) { setActionError(e instanceof Error?e.message:'Could not mark notification read.'); } finally { setBusy(false); } };
+  const markAll = async () => { setBusy(true); setActionError(''); try { await markAllCitizenNotificationsRead(); await q.refresh(); } catch(e) { setActionError(e instanceof Error?e.message:'Could not mark notifications read.'); } finally { setBusy(false); } };
+  return shell('Notifications','Updates about your reports, account and community activity.', <Card padding="lg"><div className="flex flex-wrap items-center justify-between gap-3"><CardHeader title="Your notifications" subtitle="Live notifications delivered to your account."/><Button variant="outline" disabled={busy || !(q.data??[]).some(n=>!n.is_read)} onClick={()=>void markAll()}>Mark all as read</Button></div>{(actionError || q.error) && <p role="alert" className="mb-3 text-sm text-red-600">{actionError || q.error}</p>}{q.loading?'Loading notifications…':!q.data?.length?<p className="py-8 text-center text-sm text-[var(--color-text-muted)]">You have no notifications.</p>:<div className="divide-y divide-[var(--color-border)]">{q.data.map((n:CitizenNotification)=><div key={n.id} className="flex items-start gap-3 py-4"><Bell className="mt-1 h-4 w-4 shrink-0 text-[var(--color-action)]"/><div className="min-w-0 flex-1"><p className="font-semibold text-[var(--color-text)]">{n.title}</p><p className="mt-1 text-sm text-[var(--color-text-muted)]">{n.body}</p><p className="mt-1 text-xs text-[var(--color-text-muted)]">{dateText(n.created_at)} · {n.is_read?'Read':'Unread'}</p></div>{!n.is_read && <Button size="sm" variant="outline" disabled={busy} onClick={()=>void mark(n.id)}><Check className="h-4 w-4"/>Read</Button>}</div>)}</div>}</Card>);
 }
 
-
 export function CitizenProfilePage() {
-  const { profile, user, loading, profileError } = useAuth();
+  const { profile, user, loading, profileError, refreshProfile } = useAuth();
 
   const displayProfile = profile;
   const displayEmail = user?.email;
@@ -140,15 +153,17 @@ export function CitizenProfilePage() {
     setIsEditing(false);
   };
 
-  const handleSave = () => {
-    if (!fullName.trim()) {
-      setValidationError('Full name is required.');
-      return;
-    }
-
+  const handleSave = async () => {
+    if (!fullName.trim()) { setValidationError('Full name is required.'); return; }
     setValidationError('');
-    setSavedNotice(true);
-    setIsEditing(false);
+    try {
+      await updateCitizenProfile({ full_name: fullName, phone });
+      setSavedNotice(true);
+      setIsEditing(false);
+      await refreshProfile();
+    } catch (error) {
+      setValidationError(error instanceof Error ? error.message : 'Could not save profile changes.');
+    }
   };
 
   return (
@@ -161,7 +176,7 @@ export function CitizenProfilePage() {
         {savedNotice && (
           <div className="rounded-xl border border-[var(--color-border)] p-4">
             <p className="text-sm text-[var(--color-text)]">
-              Preview updated locally. Changes have not been saved to your account.
+              Your profile changes have been saved to your account.
             </p>
           </div>
         )}
@@ -260,7 +275,7 @@ export function CitizenProfilePage() {
                   onClick={handleSave}
                   className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
                 >
-                  Save Preview
+                  Save Changes
                 </button>
                 <button
                   type="button"

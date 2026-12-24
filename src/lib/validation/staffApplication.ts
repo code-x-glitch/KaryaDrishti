@@ -28,6 +28,12 @@ export const staffApplicationSchema = z.object({
   qualifications: z.string().trim().max(1000).optional().or(z.literal('')),
   preferredCategories: z.array(z.string().trim().min(1)).max(20).optional().default([]),
   message: z.string().trim().max(1500).optional().or(z.literal('')),
+  password: z.string().min(8, 'Password must be at least 8 characters.').max(72, 'Password is too long.').optional().or(z.literal('')),
+  confirmPassword: z.string().optional().or(z.literal('')),
+}).superRefine((value, ctx) => {
+  if (value.password && value.password !== value.confirmPassword) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['confirmPassword'], message: 'Passwords do not match.' });
+  }
 });
 
 export type StaffApplicationFormValues = z.input<typeof staffApplicationSchema>;
